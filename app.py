@@ -157,28 +157,27 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-SL_DESC = {
-    "SL01": "Bakom FVG-ljus 1 + 0.10 ATR",
-    "SL02": "Bakom FVG-ljus 1 + 0.20 ATR",
-    "SL03": "Bakom FVG-ljus 1 + 0.30 ATR",
-    "SL04": "Bakom Swing High/Low + 0.10 ATR",
-    "SL05": "Bakom Swing High/Low + 0.20 ATR",
-    "SL06": "Bakom Swing High/Low + 0.30 ATR",
-    "SL07": "Bakom 15m CISD-sving + 0.10 ATR",
-    "SL08": "Bakom 15m CISD-sving + 0.20 ATR",
-    "SL09": "Bakom 15m CISD-sving + 0.30 ATR",
-    "SL10": "Bakom 4H FVG-zon + 0.25 ATR",
-    "SL12": "Bakom 15m Turtle Soup-veke + 0.15 ATR",
-    "SL13": "Bakom 15m Turtle Soup-veke + 0.25 ATR",
-    "SL14": "Bakom 15m Turtle Soup-veke + 0.35 ATR",
-    "SL15": "Bakom 4H Swing + 0.25 ATR",
+# --- KLARTEXT & EXAKT ATR-MULTIPEL PER SL-KOD ---
+SL_META = {
+    "SL01": ("FVG-ljus 1",       0.10),
+    "SL02": ("FVG-ljus 1",       0.20),
+    "SL03": ("FVG-ljus 1",       0.30),
+    "SL04": ("Swing High/Low",   0.10),
+    "SL05": ("Swing High/Low",   0.20),
+    "SL06": ("Swing High/Low",   0.30),
+    "SL07": ("15m CISD-sving",   0.10),
+    "SL08": ("15m CISD-sving",   0.20),
+    "SL09": ("15m CISD-sving",   0.30),
+    "SL10": ("4H FVG-zon",       0.25),
+    "SL12": ("15m Turtle Soup",  0.15),
+    "SL13": ("15m Turtle Soup",  0.25),
+    "SL14": ("15m Turtle Soup",  0.35),
+    "SL15": ("4H Swing",         0.25),
 }
 
-ENTRY_DESC = {
-    "Direct_Limit": "Limitorder på Fib-nivån",
-    "CISD": "Marknadsorder efter 15m CISD",
-    "Turtle_Soup": "Marknadsorder efter 15m svep",
-}
+def get_sl_info(sl_code: str) -> tuple[str, float]:
+    ref, mult = SL_META.get(sl_code, ("Swing High/Low", 0.20))
+    return f"Bakom {ref} + {mult:.2f} ATR", mult
 
 SYMBOL_DISPLAY_MAP = {
     "US2000": "US2000USD",
@@ -187,7 +186,6 @@ SYMBOL_DISPLAY_MAP = {
     "USOIL": "WTICOUSD",
 }
 
-# Exakt symbolnamn inne i FTMO MT5-appen
 MT5_SYMBOL_MAP = {
     "US2000USD": "US2000.cash",
     "NAS100USD": "US100.cash",
@@ -364,7 +362,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 ])
 
 with tab1:
-    st.markdown('<div class="sec-hdr">📥 STEG 1: MATA IN FRÅN TRADINGVIEW</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec-hdr">📥 STEG 1: MATA IN FRÅN TRADINGVIEW SCREENER</div>', unsafe_allow_html=True)
     fvg_assets = sorted(list({r["Asset"] for r in fvg_rules}))
     c_sel1, c_sel2 = st.columns([2, 1])
     sel_asset = c_sel1.selectbox("Tillgång (från Screener)", fvg_assets)
@@ -390,9 +388,8 @@ with tab1:
     risk_cap_ok = (open_risk_pct + risk_to_use) <= 3.75
 
     sl_code = str(best_rule.get("SL", "SL05"))
-    sl_text = SL_DESC.get(sl_code, sl_code)
+    sl_text, atr_mult = get_sl_info(sl_code)
     ent_code = str(best_rule.get("Entry", "Direct_Limit"))
-    ent_text = ENTRY_DESC.get(ent_code, ent_code)
     target_r = float(best_rule.get("Target_R", 2.0))
 
     if not adx_ok:
@@ -410,12 +407,12 @@ with tab1:
         f"""
         <div class="rule-grid">
             <div class="rule-cell">
-                <div class="rule-lbl">Var du fäster Entry</div>
+                <div class="rule-lbl">Var du sätter Entry</div>
                 <div class="rule-val">Fib {best_rule.get('Fib','-')}</div>
                 <div class="rule-sub">Larm vid {'0.45' if str(best_rule.get('Fib'))=='0.50' else '0.56'}</div>
             </div>
             <div class="rule-cell">
-                <div class="rule-lbl">Var du fäster Stop Loss</div>
+                <div class="rule-lbl">SL-referens & ATR-påslag</div>
                 <div class="rule-val" style="font-size:0.95rem;">{sl_text}</div>
                 <div class="rule-sub">{sl_code} • Break-Even: OFF</div>
             </div>
@@ -424,31 +421,36 @@ with tab1:
         unsafe_allow_html=True,
     )
 
+    st.markdown('<div class="sec-hdr">🧮 STEG 2: RÄKNA UT EXAKT SL, TP & MT5 LOTS</div>', unsafe_allow_html=True)
     kp1, kp2, kp3 = st.columns(3)
     entry_px = kp1.number_input("Entry-pris (TV)", min_value=0.0, value=0.0, format="%.5f", key="fvg_ent")
-    sl_px = kp2.number_input("Stop Loss-pris (TV)", min_value=0.0, value=0.0, format="%.5f", key="fvg_sl")
-    custom_tp = kp3.number_input("TP-pris (lämna 0 = auto)", min_value=0.0, value=0.0, format="%.5f", key="fvg_tp")
+    ref_px = kp2.number_input(f"Referens-pris ({SL_META.get(sl_code, ('Swing', 0))[0]})", min_value=0.0, value=0.0, format="%.5f", key="fvg_ref")
+    atr_val = kp3.number_input("4H ATR(14) från TV", min_value=0.0, value=0.0, format="%.5f", key="fvg_atr")
 
     lots = 0.0
+    sl_px = 0.0
     tp_px = 0.0
     sl_dir_ok = True
+
+    if ref_px > 0 and atr_val > 0:
+        buf = atr_mult * atr_val
+        sl_px = (ref_px - buf) if direction == "Long" else (ref_px + buf)
+
     if entry_px > 0 and sl_px > 0:
         if direction == "Long" and sl_px >= entry_px:
             sl_dir_ok = False
-            st.error("⚠️ FEL RIKTNING: På en **Long** måste Stop Loss ligga **under** Entry-priset.")
+            st.error(f"⚠️ FEL RIKTNING: Uträknat SL ({sl_px:.5g}) ligger inte under Entry ({entry_px:.5g}).")
         elif direction == "Short" and sl_px <= entry_px:
             sl_dir_ok = False
-            st.error("⚠️ FEL RIKTNING: På en **Short** måste Stop Loss ligga **över** Entry-priset.")
+            st.error(f"⚠️ FEL RIKTNING: Uträknat SL ({sl_px:.5g}) ligger inte över Entry ({entry_px:.5g}).")
         else:
             sl_dist = abs(entry_px - sl_px)
-            auto_tp = entry_px + (target_r * sl_dist) if direction == "Long" else entry_px - (target_r * sl_dist)
-            tp_px = custom_tp if custom_tp > 0 else auto_tp
-            real_rr = abs(tp_px - entry_px) / sl_dist
+            tp_px = entry_px + (target_r * sl_dist) if direction == "Long" else entry_px - (target_r * sl_dist)
             lots = calc_mt5_lots(sel_asset, entry_px, sl_px, risk_usd)
             mt5_sym = get_mt5_symbol(sel_asset)
             mt5_ord = get_mt5_order_type(ent_code, direction)
 
-            st.markdown('<div class="sec-hdr">📲 STEG 2: KNAPPA IN EXAKT DETTA I MT5 PÅ IPHONE</div>', unsafe_allow_html=True)
+            st.markdown('<div class="sec-hdr">📲 STEG 3: KNAPPA IN EXAKT DETTA I MT5 PÅ IPHONE</div>', unsafe_allow_html=True)
             st.markdown(
                 f"""
                 <div class="mt5-ticket">
@@ -456,8 +458,8 @@ with tab1:
                     <div class="mt5-row"><span class="mt5-k">2. Ordertyp</span><span class="mt5-v" style="color:#93C5FD;">{mt5_ord}</span></div>
                     <div class="mt5-row"><span class="mt5-k">3. Lots (Volym)</span><span class="mt5-v" style="color:#34D399; font-size:1.2rem;">{lots:.2f}</span></div>
                     <div class="mt5-row"><span class="mt5-k">4. Price (Entry)</span><span class="mt5-v">{entry_px:.5g}</span></div>
-                    <div class="mt5-row"><span class="mt5-k">5. Stop Loss (SL)</span><span class="mt5-v" style="color:#FCA5A5;">{sl_px:.5g}</span></div>
-                    <div class="mt5-row"><span class="mt5-k">6. Take Profit ({real_rr:.1f}R)</span><span class="mt5-v" style="color:#6EE7B7;">{tp_px:.5g}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">5. Stop Loss (±{atr_mult:.2f} ATR)</span><span class="mt5-v" style="color:#FCA5A5;">{sl_px:.5g}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">6. Take Profit ({target_r:.1f}R)</span><span class="mt5-v" style="color:#6EE7B7;">{tp_px:.5g}</span></div>
                     <div class="mt5-row"><span class="mt5-k">7. Trailing Stop</span><span class="mt5-v" style="color:#94A3B8;">AV (BE: Off)</span></div>
                 </div>
                 """,
@@ -465,7 +467,7 @@ with tab1:
             )
 
     if adx_ok and cluster_ok and risk_cap_ok and sl_dir_ok:
-        if st.button(f"✅ STEG 3: Logga {sel_asset} ({lots:.2f} lots) i Journalen", type="primary", use_container_width=True):
+        if st.button(f"✅ STEG 4: Logga {sel_asset} ({lots:.2f} lots) i Journalen", type="primary", use_container_width=True):
             new_row = pd.DataFrame([{
                 "ID": len(journal) + 1,
                 "Date": today_str,
@@ -595,13 +597,14 @@ with tab4:
     book_rows = []
     for asset in sorted(list({r["Asset"] for r in fvg_rules})):
         r = sorted([x for x in fvg_rules if x["Asset"] == asset], key=lambda x: x.get("PF_OOS", 0), reverse=True)[0]
+        sl_txt_row, _ = get_sl_info(str(r.get("SL", "")))
         book_rows.append({
             "Tillgång": asset,
             "MT5 Symbol": get_mt5_symbol(asset),
             "Kluster": get_cluster(asset),
             "Fib": r.get("Fib", "-"),
             "Ordertyp": r.get("Entry", "-"),
-            "Stop Loss": SL_DESC.get(str(r.get("SL", "")), r.get("SL", "-")),
+            "Stop Loss": sl_txt_row,
             "Target": f"{r.get('Target_R', '-')}R",
         })
     st.dataframe(pd.DataFrame(book_rows), use_container_width=True, hide_index=True)
