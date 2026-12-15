@@ -11,7 +11,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# --- CUSTOM INSTITUTIONAL DARK THEME CSS ---
+# --- REN, MOBILANPASSAD DARK MODE DESIGN ---
 st.markdown(
     """
     <style>
@@ -19,61 +19,128 @@ st.markdown(
         font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
     }
     .stApp {
-        background-color: #0B0F19;
-        color: #E2E8F0;
+        background-color: #090D16;
+        color: #F1F5F9;
     }
     .block-container {
-        padding-top: 1.5rem;
+        padding-top: 1.2rem;
         padding-bottom: 3rem;
-        max-width: 780px;
+        max-width: 720px;
     }
     div[data-testid="metric-container"] {
-        background-color: #131B2E;
-        border: 1px solid #1E293B;
-        padding: 14px 16px;
-        border-radius: 10px;
+        background-color: #111827;
+        border: 1px solid #1F2937;
+        padding: 12px 14px;
+        border-radius: 12px;
     }
     div[data-testid="metric-container"] label {
-        color: #94A3B8 !important;
-        font-size: 0.78rem !important;
-        font-weight: 600 !important;
+        color: #9CA3AF !important;
+        font-size: 0.72rem !important;
+        font-weight: 700 !important;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
     }
     div[data-testid="metric-container"] div[data-testid="stMetricValue"] {
-        color: #F8FAFC !important;
-        font-size: 1.45rem !important;
-        font-weight: 700 !important;
+        color: #F9FAFB !important;
+        font-size: 1.35rem !important;
+        font-weight: 800 !important;
+    }
+    .status-go {
+        background-color: rgba(16, 185, 129, 0.14);
+        border: 1.5px solid #10B981;
+        color: #6EE7B7;
+        padding: 14px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.0rem;
+        text-align: center;
+        margin: 10px 0 14px 0;
+    }
+    .status-stop {
+        background-color: rgba(239, 68, 68, 0.14);
+        border: 1.5px solid #EF4444;
+        color: #FCA5A5;
+        padding: 14px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.0rem;
+        text-align: center;
+        margin: 10px 0 14px 0;
+    }
+    .rule-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+    .rule-cell {
+        background-color: #111827;
+        border: 1px solid #1F2937;
+        border-radius: 10px;
+        padding: 12px 14px;
+    }
+    .rule-lbl {
+        color: #9CA3AF;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 4px;
+    }
+    .rule-val {
+        color: #F8FAFC;
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+    .rule-sub {
+        color: #60A5FA;
+        font-size: 0.80rem;
+        margin-top: 2px;
     }
     .card-box {
-        background-color: #131B2E;
-        border: 1px solid #1E293B;
+        background-color: #111827;
+        border: 1px solid #1F2937;
         border-radius: 12px;
-        padding: 18px 20px;
-        margin-bottom: 14px;
-    }
-    .card-highlight {
-        background: linear-gradient(135deg, #131B2E 0%, #172540 100%);
-        border: 1px solid #2563EB;
-        border-radius: 12px;
-        padding: 18px 20px;
-        margin-bottom: 14px;
-    }
-    .badge-green {
-        background-color: rgba(16, 185, 129, 0.15);
-        color: #34D399;
-        padding: 3px 9px;
-        border-radius: 6px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        border: 1px solid rgba(16, 185, 129, 0.3);
+        padding: 16px 18px;
+        margin-bottom: 12px;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# --- INBYGGD ASIA SWEEP REGEL (HK50 V2 MONTE CARLO GODKÄND) ---
+# --- KLARTEXT FÖR SL-KODER & ENTRY-METODER ---
+SL_DESC = {
+    "SL01": "Bakom FVG-ljus 1 + 0.10 ATR",
+    "SL02": "Bakom FVG-ljus 1 + 0.20 ATR",
+    "SL03": "Bakom FVG-ljus 1 + 0.30 ATR",
+    "SL04": "Bakom Swing High/Low + 0.10 ATR",
+    "SL05": "Bakom Swing High/Low + 0.20 ATR",
+    "SL06": "Bakom Swing High/Low + 0.30 ATR",
+    "SL07": "Bakom 15m CISD-sving + 0.10 ATR",
+    "SL08": "Bakom 15m CISD-sving + 0.20 ATR",
+    "SL09": "Bakom 15m CISD-sving + 0.30 ATR",
+    "SL10": "Bakom 4H FVG-zon + 0.25 ATR",
+    "SL12": "Bakom 15m Turtle Soup-veke + 0.15 ATR",
+    "SL13": "Bakom 15m Turtle Soup-veke + 0.25 ATR",
+    "SL14": "Bakom 15m Turtle Soup-veke + 0.35 ATR",
+    "SL15": "Bakom 4H Swing + 0.25 ATR",
+}
+
+ENTRY_DESC = {
+    "Direct_Limit": "Limitorder direkt på Fib-nivån",
+    "CISD": "Invänta 15m CISD (Close igenom motljus)",
+    "Turtle_Soup": "Invänta 15m likviditetssvep (Turtle Soup)",
+}
+
+EXTRA_FVG_RULES = [
+    {"Asset": "XAGUSD", "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.65, "PF_OOS": 1.80},
+    {"Asset": "US100",  "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.72, "PF_OOS": 1.85},
+    {"Asset": "GER40",  "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 2.5, "Min_ADX": 20.0, "PF_All": 1.68, "PF_OOS": 1.75},
+    {"Asset": "USOIL",  "Fib": "0.50", "SL": "SL03", "Entry": "Direct_Limit", "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.64, "PF_OOS": 1.70},
+    {"Asset": "BTCUSD", "Fib": "0.62", "SL": "SL12", "Entry": "Turtle_Soup",  "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.70, "PF_OOS": 1.80},
+]
+
 BUILTIN_ASIA_RULES = [
     {
         "Asset": "HK50",
@@ -109,9 +176,10 @@ CLUSTER_MAP = {
     "XPTUSD": "Metals", "XPDUSD": "Metals", "US100": "US_Indices",
     "US500": "US_Indices", "SPX500": "US_Indices", "US30": "US_Indices",
     "US2000": "US_Indices", "GER40": "EU_Asia_Idx", "UK100": "EU_Asia_Idx",
-    "JP225": "EU_Asia_Idx", "HK50": "EU_Asia_Idx", "BTCUSD": "Crypto",
-    "ETHUSD": "Crypto", "SOLUSD": "Crypto", "XRPUSD": "Crypto",
-    "ADAUSD": "Crypto", "DOGEUSD": "Crypto", "BNBUSD": "Crypto",
+    "JP225": "EU_Asia_Idx", "HK50": "EU_Asia_Idx", "USOIL": "Energies",
+    "UKOIL": "Energies", "BTCUSD": "Crypto", "ETHUSD": "Crypto",
+    "SOLUSD": "Crypto", "XRPUSD": "Crypto", "ADAUSD": "Crypto",
+    "DOGEUSD": "Crypto", "BNBUSD": "Crypto",
 }
 
 def get_cluster(asset: str) -> str:
@@ -143,18 +211,19 @@ def load_journal() -> pd.DataFrame:
 def save_journal(df: pd.DataFrame):
     df.to_csv(LOG_FILE, index=False)
 
-fvg_rules = load_rules("streamlit_rules_80pass.json", [])
+base_fvg = load_rules("streamlit_rules_80pass.json", [])
+existing_assets = {r["Asset"].upper() for r in base_fvg}
+fvg_rules = base_fvg + [r for r in EXTRA_FVG_RULES if r["Asset"].upper() not in existing_assets]
 asia_rules = load_rules("asia_sweep_rules.json", BUILTIN_ASIA_RULES)
 journal = load_journal()
 
-# --- HEADER & ACCOUNT STATUS ---
-st.markdown("## 📈 Quant Terminal — FTMO Execution")
-st.caption("V2 Institutional Engine • FVG (48 regler) + Asia Sweep (HK50) • BE: Off")
+# --- TOPPHEADER & FTMO KONTOSTATUS ---
+st.markdown("### 📈 Quant Terminal")
 
-with st.expander("⚙️ Kontoinställningar (FTMO 100k)", expanded=False):
+with st.expander("⚙️ Kontoinställningar (100k FTMO)", expanded=False):
     c1, c2, c3 = st.columns(3)
     account_size = c1.number_input("Startkapital ($)", value=100000, step=10000)
-    base_risk_pct = c2.number_input("Basrisk % (B-setup)", value=1.25, step=0.25)
+    base_risk_pct = c2.number_input("Basrisk %", value=1.25, step=0.25)
     aplus_risk_pct = c3.number_input("A+ Risk %", value=1.75, step=0.25)
 
 closed_df = journal[journal["Status"].isin(["Win", "Loss", "BE"])]
@@ -170,126 +239,160 @@ daily_dd_used = max(0.0, (-today_pnl / account_size) * 100.0)
 total_dd_used = max(0.0, (-realized_pnl / account_size) * 100.0)
 
 m1, m2, m3, m4 = st.columns(4)
-m1.metric("Aktuellt Kapital", f"${current_equity:,.0f}", f"{(realized_pnl/account_size)*100:+.2f}%")
-m2.metric("Öppen Risk", f"{open_risk_pct:.2f}%", f"{len(open_df)} aktiva")
-m3.metric("Daglig DD", f"{daily_dd_used:.2f}% / 5.0%")
-m4.metric("Total DD", f"{total_dd_used:.2f}% / 10.0%")
+m1.metric("Kapital", f"${current_equity:,.0f}", f"{(realized_pnl/account_size)*100:+.2f}%")
+m2.metric("Öppen Risk", f"{open_risk_pct:.2f}%", f"{len(open_df)} / 3 max")
+m3.metric("Daglig DD", f"{daily_dd_used:.1f}% / 5%")
+m4.metric("Total DD", f"{total_dd_used:.1f}% / 10%")
 
 if daily_dd_used >= 3.5 or total_dd_used >= 7.5:
-    st.error("🛑 RISKSTOPP: Närmar dig FTMO drawdown-gräns. Pausa nya trades idag.")
+    st.error("🛑 RISKSTOPP: Närmar dig FTMO drawdown-gräns. Inga nya trades idag.")
 
-tab1, tab2, tab3, tab4 = st.tabs(["🎯 FVG Scanner", "🌏 Asia Sweep", "📂 Aktiv Portfölj", "📒 Journal"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "🎯 4H FVG", "🌏 Asia HK50", "📂 Öppna", "📋 Regelbok", "📒 Journal"
+])
 
-# --- TAB 1: FVG SCANNER ---
+# --- TAB 1: TYDLIG FVG CHECKLISTA ---
 with tab1:
-    if not fvg_rules:
-        st.warning("Hittade inga FVG-regler.")
+    fvg_assets = sorted(list({r["Asset"] for r in fvg_rules}))
+    c_sel1, c_sel2 = st.columns([2, 1])
+    sel_asset = c_sel1.selectbox("1. Välj Tillgång", fvg_assets)
+    direction = c_sel2.radio("2. Riktning", ["Long", "Short"], horizontal=True)
+
+    c_adx1, c_adx2 = st.columns([1, 1])
+    cur_adx = c_adx1.number_input("3. Aktuellt 4H ADX", min_value=0.0, max_value=100.0, value=24.0, step=0.5)
+    is_aplus = c_adx2.checkbox("⭐ A+ Setup (1.75% risk)", help="Full HTF-konfluens (L1) & kristallklar struktur")
+
+    matching = [r for r in fvg_rules if r["Asset"] == sel_asset]
+    best_rule = sorted(matching, key=lambda x: (x.get("PF_OOS", 0), x.get("PF_All", 0)), reverse=True)[0]
+
+    min_adx = float(best_rule.get("Min_ADX", 20.0))
+    adx_ok = cur_adx >= min_adx
+    active_clusters = [get_cluster(a) for a in open_df["Asset"].tolist()] if not open_df.empty else []
+    cluster_name = get_cluster(sel_asset)
+    cluster_ok = cluster_name not in active_clusters
+    risk_to_use = aplus_risk_pct if is_aplus else base_risk_pct
+    risk_usd = current_equity * (risk_to_use / 100.0)
+    risk_cap_ok = (open_risk_pct + risk_to_use) <= 3.75
+
+    sl_code = str(best_rule.get("SL", "SL05"))
+    sl_text = SL_DESC.get(sl_code, sl_code)
+    ent_code = str(best_rule.get("Entry", "Direct_Limit"))
+    ent_text = ENTRY_DESC.get(ent_code, ent_code)
+
+    # TYDLIG TRAFIKLJUS-BANNER
+    if not adx_ok:
+        st.markdown(f'<div class="status-stop">🔴 SPÄRRAD: 4H ADX ({cur_adx}) är under kravet ({min_adx})</div>', unsafe_allow_html=True)
+    elif not cluster_ok:
+        st.markdown(f'<div class="status-stop">🔴 KLUSTERSPÄRR: Du har redan en trade i [{cluster_name}]</div>', unsafe_allow_html=True)
+    elif not risk_cap_ok:
+        st.markdown('<div class="status-stop">🔴 RISKTAK: Max 3.75% total öppen risk uppnådd</div>', unsafe_allow_html=True)
     else:
-        fvg_assets = sorted(list({r["Asset"] for r in fvg_rules}))
-        sel_asset = st.selectbox("Välj Tillgång (FVG)", fvg_assets)
-        col_a, col_b = st.columns(2)
-        cur_adx = col_a.number_input("Aktuellt ADX (1H/4H)", min_value=0.0, max_value=100.0, value=25.0, step=0.5)
-        direction = col_b.radio("Riktning", ["Long", "Short"], horizontal=True)
-        is_aplus = st.checkbox("⭐ A+ Setup (Full HTF-konfluens & ren struktur)")
+        st.markdown(f'<div class="status-go">🟢 GODKÄND SETUP — [{cluster_name}] ÄR LEDIGT</div>', unsafe_allow_html=True)
 
-        matching = [r for r in fvg_rules if r["Asset"] == sel_asset]
-        best_rule = sorted(matching, key=lambda x: (x.get("PF_OOS", 0), x.get("PF_All", 0)), reverse=True)[0]
-
-        min_adx = float(best_rule.get("Min_ADX", 20.0))
-        adx_ok = cur_adx >= min_adx
-        active_clusters = [get_cluster(a) for a in open_df["Asset"].tolist()] if not open_df.empty else []
-        cluster_name = get_cluster(sel_asset)
-        cluster_ok = cluster_name not in active_clusters
-        risk_to_use = aplus_risk_pct if is_aplus else base_risk_pct
-        risk_cap_ok = (open_risk_pct + risk_to_use) <= 3.75
-
-        st.markdown(
-            f"""
-            <div class="card-highlight">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <span style="font-size:1.15rem; font-weight:700; color:#F8FAFC;">{sel_asset} • {best_rule.get('Entry','FVG')}</span>
-                    <span class="badge-green">PF OOS: {best_rule.get('PF_OOS','-')}</span>
-                </div>
-                <div style="color:#CBD5E1; font-size:0.92rem; line-height:1.6;">
-                    <b>Fib / Filter:</b> {best_rule.get('Fib','-')} &nbsp;|&nbsp; <b>SL:</b> {best_rule.get('SL','-')}<br>
-                    <b>Target:</b> {best_rule.get('Target_R','-')}R &nbsp;|&nbsp; <b>Min ADX:</b> {min_adx} &nbsp;|&nbsp; <b>BE:</b> Off<br>
-                    <b>Kluster:</b> {cluster_name} &nbsp;|&nbsp; <b>Risk:</b> {risk_to_use:.2f}% (${current_equity*(risk_to_use/100):,.0f})
-                </div>
+    # STORA, TYDLIGA REGELRUTOR
+    st.markdown(
+        f"""
+        <div class="rule-grid">
+            <div class="rule-cell">
+                <div class="rule-lbl">Fibonacci Entry</div>
+                <div class="rule-val">{best_rule.get('Fib','-')}</div>
+                <div class="rule-sub">Larm vid {'0.45' if str(best_rule.get('Fib'))=='0.50' else '0.56'}</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+            <div class="rule-cell">
+                <div class="rule-lbl">Entry-metod</div>
+                <div class="rule-val">{ent_code}</div>
+                <div class="rule-sub">{ent_text}</div>
+            </div>
+            <div class="rule-cell">
+                <div class="rule-lbl">Stop Loss ({sl_code})</div>
+                <div class="rule-val" style="font-size:0.98rem;">{sl_text}</div>
+                <div class="rule-sub">Break-Even: OFF</div>
+            </div>
+            <div class="rule-cell">
+                <div class="rule-lbl">Target & Risk</div>
+                <div class="rule-val">{best_rule.get('Target_R','-')}R &nbsp;•&nbsp; ${risk_usd:,.0f}</div>
+                <div class="rule-sub">Risk: {risk_to_use:.2f}% | PF OOS: {best_rule.get('PF_OOS','-')}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-        if not adx_ok:
-            st.error(f"❌ SPÄRRAD: ADX ({cur_adx}) är under kravet ({min_adx}).")
-        elif not cluster_ok:
-            st.warning(f"⚠️ KLUSTERSPÄRR: Du har redan en öppen trade i klustret **{cluster_name}**.")
-        elif not risk_cap_ok:
-            st.error("❌ RISKTAK: Total öppen risk skulle överstiga 3,75 %.")
-        else:
-            if st.button("✅ Logga FVG-trade som Öppen", type="primary", use_container_width=True):
-                new_row = pd.DataFrame([{
-                    "ID": len(journal) + 1,
-                    "Date": today_str,
-                    "Strategy": "FVG",
-                    "Asset": sel_asset,
-                    "Cluster": cluster_name,
-                    "Direction": direction,
-                    "Setup": f"{best_rule.get('Fib','')} | SL:{best_rule.get('SL','')}",
-                    "Target_R": best_rule.get("Target_R", 2.0),
-                    "Risk_Pct": risk_to_use,
-                    "Risk_USD": round(current_equity * (risk_to_use / 100.0), 2),
-                    "Status": "Open",
-                    "PnL_R": 0.0,
-                    "PnL_USD": 0.0,
-                }])
-                save_journal(pd.concat([journal, new_row], ignore_index=True))
-                st.success(f"Loggade {sel_asset} ({direction})!")
-                st.rerun()
+    if adx_ok and cluster_ok and risk_cap_ok:
+        if st.button(f"✅ Logga {sel_asset} ({direction}) som Öppen", type="primary", use_container_width=True):
+            new_row = pd.DataFrame([{
+                "ID": len(journal) + 1,
+                "Date": today_str,
+                "Strategy": "FVG",
+                "Asset": sel_asset,
+                "Cluster": cluster_name,
+                "Direction": direction,
+                "Setup": f"Fib {best_rule.get('Fib','')} | {ent_code} | {sl_code}",
+                "Target_R": best_rule.get("Target_R", 2.0),
+                "Risk_Pct": risk_to_use,
+                "Risk_USD": round(risk_usd, 2),
+                "Status": "Open",
+                "PnL_R": 0.0,
+                "PnL_USD": 0.0,
+            }])
+            save_journal(pd.concat([journal, new_row], ignore_index=True))
+            st.success(f"Loggade {sel_asset} ({direction})!")
+            st.rerun()
 
-# --- TAB 2: ASIA SWEEP ---
+# --- TAB 2: ASIA SWEEP HK50 ---
 with tab2:
-    st.markdown("#### 🌏 Godkänd Asia Sweep v2-regel (5m Engulfing)")
-    for r in asia_rules:
-        st.markdown(
-            f"""
-            <div class="card-highlight">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <span style="font-size:1.15rem; font-weight:700; color:#F8FAFC;">{r['Asset']} • {r['Entry']}</span>
-                    <span class="badge-green">PF All: {r['PF_All']} | OOS: {r['PF_OOS']}</span>
-                </div>
-                <div style="color:#CBD5E1; font-size:0.92rem; line-height:1.6;">
-                    <b>Regel:</b> {r['Fib']}<br>
-                    <b>SL:</b> {r['SL']} &nbsp;|&nbsp; <b>Target:</b> EQ50 (~{r['Target_R']}R) &nbsp;|&nbsp; <b>Winrate:</b> {r['WR_%']}%<br>
-                    <b>Monte Carlo:</b> {r['Pass_%']}% FTMO Pass &nbsp;|&nbsp; {r['Ruin_%']}% Ruin
-                </div>
+    r0 = asia_rules[0]
+    risk_asia = current_equity * (base_risk_pct / 100.0)
+    st.markdown('<div class="status-go">🌏 HK50 • ENDA GODKÄNDA ASIA SWEEP-REGELN</div>', unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <div class="rule-grid">
+            <div class="rule-cell">
+                <div class="rule-lbl">Tidsfönster & Trigger</div>
+                <div class="rule-val" style="font-size:1.0rem;">07:00 – 10:00 CET</div>
+                <div class="rule-sub">15m svep av Asian H/L + PDH/PDL</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+            <div class="rule-cell">
+                <div class="rule-lbl">Entry (5m-graf)</div>
+                <div class="rule-val" style="font-size:1.0rem;">5m Body Engulfing</div>
+                <div class="rule-sub">Inom ljus 1–6 (EB 1–6)</div>
+            </div>
+            <div class="rule-cell">
+                <div class="rule-lbl">Stop Loss</div>
+                <div class="rule-val" style="font-size:1.0rem;">15m Svep ± 0.30 ATR</div>
+                <div class="rule-sub">Break-Even: OFF</div>
+            </div>
+            <div class="rule-cell">
+                <div class="rule-lbl">Target & Risk</div>
+                <div class="rule-val">EQ50 (~1.2R) • ${risk_asia:,.0f}</div>
+                <div class="rule-sub">Winrate: {r0['WR_%']}% | Pass: {r0['Pass_%']}%</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     a_dir = st.radio("Riktning (HK50)", ["Long", "Short"], horizontal=True, key="asia_dir")
-    if st.button("✅ Logga HK50 Asia Sweep-trade", type="primary", use_container_width=True):
-        r0 = asia_rules[0]
+    if st.button("✅ Logga HK50 Asia Sweep", type="primary", use_container_width=True):
         new_row = pd.DataFrame([{
             "ID": len(journal) + 1,
             "Date": today_str,
             "Strategy": "Asia_Sweep_v2",
-            "Asset": r0["Asset"],
-            "Cluster": get_cluster(r0["Asset"]),
+            "Asset": "HK50",
+            "Cluster": get_cluster("HK50"),
             "Direction": a_dir,
-            "Setup": r0["Fib"],
+            "Setup": "LON 07-10 + PDH/PDL + 5m Engulf | SL 0.30 ATR",
             "Target_R": r0["Target_R"],
             "Risk_Pct": base_risk_pct,
-            "Risk_USD": round(current_equity * (base_risk_pct / 100.0), 2),
+            "Risk_USD": round(risk_asia, 2),
             "Status": "Open",
             "PnL_R": 0.0,
             "PnL_USD": 0.0,
         }])
         save_journal(pd.concat([journal, new_row], ignore_index=True))
-        st.success("Loggade HK50 Asia Sweep!")
+        st.success("Loggade HK50!")
         st.rerun()
 
-# --- TAB 3: AKTIV PORTFÖLJ ---
+# --- TAB 3: AKTIVA TRADES ---
 with tab3:
     if open_df.empty:
         st.info("Inga öppna trades just nu.")
@@ -298,29 +401,45 @@ with tab3:
             st.markdown(
                 f"""
                 <div class="card-box">
-                    <b>#{int(row['ID'])} {row['Asset']} ({row['Direction']})</b> — {row['Strategy']}<br>
-                    <span style="color:#94A3B8; font-size:0.85rem;">{row['Setup']} • Risk: {row['Risk_Pct']}% (${row['Risk_USD']})</span>
+                    <div style="font-size:1.1rem; font-weight:800; color:#F8FAFC;">#{int(row['ID'])} {row['Asset']} — {row['Direction']}</div>
+                    <div style="color:#9CA3AF; font-size:0.88rem; margin-top:4px;">{row['Setup']} • Kluster: [{row['Cluster']}] • Risk: ${row['Risk_USD']}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
             b1, b2, b3 = st.columns(3)
-            if b1.button(f"✅ Vinst (+{row['Target_R']}R)", key=f"win_{idx}"):
+            if b1.button(f"✅ Vinst (+{row['Target_R']}R)", key=f"win_{idx}", use_container_width=True):
                 r_mult = float(row["Target_R"])
                 journal.loc[idx, ["Status", "PnL_R", "PnL_USD"]] = ["Win", r_mult, round(float(row["Risk_USD"]) * r_mult, 2)]
                 save_journal(journal)
                 st.rerun()
-            if b2.button("❌ Förlust (-1R)", key=f"loss_{idx}"):
+            if b2.button("❌ Förlust (-1R)", key=f"loss_{idx}", use_container_width=True):
                 journal.loc[idx, ["Status", "PnL_R", "PnL_USD"]] = ["Loss", -1.0, -float(row["Risk_USD"])]
                 save_journal(journal)
                 st.rerun()
-            if b3.button("⚪ BE (0R)", key=f"be_{idx}"):
+            if b3.button("⚪ BE (0R)", key=f"be_{idx}", use_container_width=True):
                 journal.loc[idx, ["Status", "PnL_R", "PnL_USD"]] = ["BE", 0.0, 0.0]
                 save_journal(journal)
                 st.rerun()
 
-# --- TAB 4: JOURNAL ---
+# --- TAB 4: KOMPLETT REGELBOK (ALLA 20 PAR) ---
 with tab4:
+    st.markdown("#### 📋 Alla 20 FVG-tillgångar i klartext")
+    book_rows = []
+    for asset in sorted(list({r["Asset"] for r in fvg_rules})):
+        r = sorted([x for x in fvg_rules if x["Asset"] == asset], key=lambda x: x.get("PF_OOS", 0), reverse=True)[0]
+        book_rows.append({
+            "Tillgång": asset,
+            "Kluster": get_cluster(asset),
+            "Fib": r.get("Fib", "-"),
+            "Entry": r.get("Entry", "-"),
+            "Stop Loss": SL_DESC.get(str(r.get("SL", "")), r.get("SL", "-")),
+            "Target": f"{r.get('Target_R', '-')}R",
+        })
+    st.dataframe(pd.DataFrame(book_rows), use_container_width=True, hide_index=True)
+
+# --- TAB 5: JOURNAL ---
+with tab5:
     if journal.empty:
         st.info("Journalen är tom ännu.")
     else:
