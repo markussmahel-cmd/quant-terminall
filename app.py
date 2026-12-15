@@ -157,7 +157,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- KLARTEXT & EXAKT ATR-MULTIPEL PER SL-KOD ---
 SL_META = {
     "SL01": ("FVG-ljus 1",       0.10),
     "SL02": ("FVG-ljus 1",       0.20),
@@ -450,7 +449,7 @@ with tab1:
             mt5_sym = get_mt5_symbol(sel_asset)
             mt5_ord = get_mt5_order_type(ent_code, direction)
 
-            st.markdown('<div class="sec-hdr">📲 STEG 3: KNAPPA IN EXAKT DETTA I MT5 PÅ IPHONE</div>', unsafe_allow_html=True)
+            st.markdown('<div class="sec-hdr">📲 MT5 ORDER-BILJETT (KNAPPA IN PÅ IPHONE)</div>', unsafe_allow_html=True)
             st.markdown(
                 f"""
                 <div class="mt5-ticket">
@@ -467,7 +466,7 @@ with tab1:
             )
 
     if adx_ok and cluster_ok and risk_cap_ok and sl_dir_ok:
-        if st.button(f"✅ STEG 4: Logga {sel_asset} ({lots:.2f} lots) i Journalen", type="primary", use_container_width=True):
+        if st.button(f"✅ STEG 3: Logga {sel_asset} ({lots:.2f} lots) i Journalen", type="primary", use_container_width=True):
             new_row = pd.DataFrame([{
                 "ID": len(journal) + 1,
                 "Date": today_str,
@@ -518,7 +517,7 @@ with tab2:
         else:
             a_lots = calc_mt5_lots("HK50", a_ent, a_sl, risk_asia)
             a_ord = "Market Execution (Buy)" if a_dir == "Long" else "Market Execution (Sell)"
-            st.markdown('<div class="sec-hdr">📲 STEG 2: KNAPPA IN EXAKT DETTA I MT5 PÅ IPHONE</div>', unsafe_allow_html=True)
+            st.markdown('<div class="sec-hdr">📲 MT5 ORDER-BILJETT (KNAPPA IN PÅ IPHONE)</div>', unsafe_allow_html=True)
             st.markdown(
                 f"""
                 <div class="mt5-ticket">
@@ -534,7 +533,7 @@ with tab2:
             )
 
     if a_dir_ok:
-        if st.button(f"✅ STEG 3: Logga HK50 ({a_lots:.2f} lots) i Journalen", type="primary", use_container_width=True):
+        if st.button(f"✅ STEG 2: Logga HK50 ({a_lots:.2f} lots) i Journalen", type="primary", use_container_width=True):
             new_row = pd.DataFrame([{
                 "ID": len(journal) + 1,
                 "Date": today_str,
