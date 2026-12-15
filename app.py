@@ -1,6 +1,6 @@
 import os
 import json
-from datetime import datetime, timedelta
+from datetime import datetime
 import pandas as pd
 import streamlit as st
 
@@ -15,487 +15,315 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://googleapis.com');
-
     html, body, [class*="css"] {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
     }
-
     .stApp {
-        background: radial-gradient(circle at top right, #111827 0%, #070B14 65%);
-        color: #F8FAFC;
+        background-color: #0B0F19;
+        color: #E2E8F0;
     }
-
-    /* Dölj Streamlit-meny & footer för ren app-känsla */
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
-    header {background: transparent !important;}
-
-    /* Kort & containrar */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        background: rgba(15, 23, 42, 0.78);
-        border: 1px solid rgba(56, 189, 248, 0.22) !important;
-        border-radius: 16px !important;
-        padding: 16px !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-        backdrop-filter: blur(12px);
+    .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 3rem;
+        max-width: 780px;
     }
-
-    /* Metric-värden i monospace */
-    div[data-testid="stMetricValue"] {
-        font-family: 'JetBrains Mono', monospace !important;
-        font-size: 1.45rem !important;
-        font-weight: 700 !important;
-        color: #F8FAFC !important;
+    div[data-testid="metric-container"] {
+        background-color: #131B2E;
+        border: 1px solid #1E293B;
+        padding: 14px 16px;
+        border-radius: 10px;
     }
-    div[data-testid="stMetricLabel"] {
+    div[data-testid="metric-container"] label {
         color: #94A3B8 !important;
         font-size: 0.78rem !important;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-    }
-    div[data-testid="stMetricDelta"] {
-        font-family: 'JetBrains Mono', monospace !important;
-        font-size: 0.85rem !important;
-    }
-
-    /* Custom Status Banners */
-    .status-go {
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(6, 95, 70, 0.28));
-        border: 1px solid #10B981;
-        border-left: 5px solid #10B981;
-        border-radius: 12px;
-        padding: 14px 16px;
-        margin: 10px 0 14px 0;
-        color: #ECFDF5;
-    }
-    .status-nogo {
-        background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(127, 29, 29, 0.28));
-        border: 1px solid #EF4444;
-        border-left: 5px solid #EF4444;
-        border-radius: 12px;
-        padding: 14px 16px;
-        margin: 10px 0 14px 0;
-        color: #FEF2F2;
-    }
-    .exec-box {
-        background: rgba(30, 41, 59, 0.75);
-        border: 1px solid rgba(99, 102, 241, 0.35);
-        border-left: 4px solid #6366F1;
-        border-radius: 10px;
-        padding: 12px 14px;
-        margin: 8px 0 12px 0;
-        font-size: 0.92rem;
-        line-height: 1.45;
-    }
-    .top-bar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid #1E293B;
-        border-radius: 12px;
-        padding: 10px 14px;
-        margin-bottom: 14px;
-        font-size: 0.82rem;
-    }
-    .mono {
-        font-family: 'JetBrains Mono', monospace;
-        font-weight: 600;
-    }
-    .pill-green {
-        background: rgba(16, 185, 129, 0.18);
-        color: #34D399;
-        border: 1px solid rgba(16, 185, 129, 0.4);
-        padding: 2px 8px;
-        border-radius: 999px;
-        font-size: 0.74rem;
-        font-weight: 600;
-    }
-    .pill-amber {
-        background: rgba(245, 158, 11, 0.18);
-        color: #FBBF24;
-        border: 1px solid rgba(245, 158, 11, 0.4);
-        padding: 2px 8px;
-        border-radius: 999px;
-        font-size: 0.74rem;
-        font-weight: 600;
-    }
-
-    /* Flikar & Knappar */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 6px;
-        background-color: rgba(15, 23, 42, 0.7);
-        padding: 4px;
-        border-radius: 12px;
-        border: 1px solid #1E293B;
-    }
-    .stTabs [data-baseweb="tab"] {
-        border-radius: 8px;
-        color: #94A3B8;
-        font-weight: 600;
-    }
-    .stTabs [aria-selected="true"] {
-        background-color: #1E293B !important;
-        color: #F8FAFC !important;
-    }
-    button[kind="primary"] {
-        background: linear-gradient(135deg, #10B981, #059669) !important;
-        border: none !important;
-        border-radius: 10px !important;
         font-weight: 600 !important;
-        color: #FFFFFF !important;
-        padding: 0.55rem 1rem !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+    div[data-testid="metric-container"] div[data-testid="stMetricValue"] {
+        color: #F8FAFC !important;
+        font-size: 1.45rem !important;
+        font-weight: 700 !important;
+    }
+    .card-box {
+        background-color: #131B2E;
+        border: 1px solid #1E293B;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 14px;
+    }
+    .card-highlight {
+        background: linear-gradient(135deg, #131B2E 0%, #172540 100%);
+        border: 1px solid #2563EB;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 14px;
+    }
+    .badge-green {
+        background-color: rgba(16, 185, 129, 0.15);
+        color: #34D399;
+        padding: 3px 9px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border: 1px solid rgba(16, 185, 129, 0.3);
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-APP_PIN = os.environ.get("FVG_APP_PIN", "2026")
-STRATEGY_FILES = {
-    "FVG": "streamlit_rules_80pass.json",
-    "Asia Sweep": "asia_sweep_rules.json",
-}
-JOURNAL_PATH = "live_journal.csv"
-
-BLOCKED_EXOTICS = {"EURNOK", "USDNOK", "EURSEK", "USDSEK", "USDMXN", "USDZAR"}
-
-BIAS_OPTIONS = [
-    "L3 Long (Maximal trend)",
-    "L2 Long (Stark bias)",
-    "L1 Long (Grund-bias)",
-    "L3 Short (Maximal trend)",
-    "L2 Short (Stark bias)",
-    "L1 Short (Grund-bias)",
-    "L0 Neutral (Ingen riktning)",
+# --- INBYGGD ASIA SWEEP REGEL (HK50 V2 MONTE CARLO GODKÄND) ---
+BUILTIN_ASIA_RULES = [
+    {
+        "Asset": "HK50",
+        "Entry": "Asia_Sweep_v2_5m",
+        "Fib": "EQ50 | LON 07-10 CET + PDH/PDL Sweep + 5m Engulf (EB 1-6)",
+        "SL": "SL_15mSweep_0.30ATR",
+        "Target_R": 1.2,
+        "Min_ADX": 0.0,
+        "N": 34,
+        "WR_%": 61.8,
+        "PF_All": 1.86,
+        "PF_OOS": 1.54,
+        "PF_24_26": 1.59,
+        "Exp_R": 0.165,
+        "SQN": 1.49,
+        "Pass_%": 87.0,
+        "Ruin_%": 0.51,
+    }
 ]
 
-SL_DESCRIPTIONS = {
-    "SL01": "Option A: Bakom 4H-sving (Fib 1.00 / strukturgräns)",
-    "SL02": "Option A: Bakom 4H-sving + liten buffert",
-    "SL03": "Option A: Bakom 4H-sving + utökad buffert",
-    "SL04": "Option C: Bakom FVG-ytterkant (Boundary)",
-    "SL05": "Option C: Bakom FVG-ytterkant + tight ATR/tick-buffert",
-    "SL06": "Option C: Bakom FVG-ytterkant + bredare ATR-buffert",
-    "SL07": "Option D: Bakom 15m CISD-botten/topp + minimal buffert",
-    "SL08": "Option D: Bakom 15m CISD-botten/topp + standard ATR-buffert",
-    "SL09": "Option D: Bakom 15m CISD-botten/topp + utökad ATR-buffert",
-    "SL10": "Option D: Bakom 15m CISD-struktur + Minimum SL Floor",
-    "SL11": "Option D: Bakom 15m svep-wick (Turtle Soup) + minimal buffert",
-    "SL12": "Option D: Bakom 15m svep-wick (Turtle Soup) + tight ATR-buffert",
-    "SL13": "Option D: Bakom 15m svep-wick (Turtle Soup) + standard ATR-buffert",
-    "SL14": "Option D: Bakom 15m svep-wick (Turtle Soup) + utökad ATR-buffert",
-    "SL15": "Option D: Bakom 15m svep-wick + Minimum SL Floor",
-    "SL16": "Option D: Maximal skyddsbuffert bakom svep + SL Floor",
+BLOCKED_EXOTICS = {"EURNOK", "USDNOK", "EURSEK", "USDSEK", "USDMXN", "USDZAR"}
+CLUSTER_MAP = {
+    "EURUSD": "USD_Core", "GBPUSD": "USD_Core", "AUDUSD": "USD_Core",
+    "NZDUSD": "USD_Core", "USDCAD": "USD_Core", "USDCHF": "USD_Core",
+    "USDJPY": "JPY_Cross", "EURJPY": "JPY_Cross", "GBPJPY": "JPY_Cross",
+    "AUDJPY": "JPY_Cross", "CADJPY": "JPY_Cross", "CHFJPY": "JPY_Cross",
+    "NZDJPY": "JPY_Cross", "EURGBP": "EUR_Cross", "EURAUD": "EUR_Cross",
+    "EURCAD": "EUR_Cross", "EURNZD": "EUR_Cross", "EURCHF": "EUR_Cross",
+    "GBPAUD": "GBP_Cross", "GBPCAD": "GBP_Cross", "GBPNZD": "GBP_Cross",
+    "GBPCHF": "GBP_Cross", "AUDCAD": "Commd_FX", "AUDNZD": "Commd_FX",
+    "AUDCHF": "Commd_FX", "NZDCAD": "Commd_FX", "NZDCHF": "Commd_FX",
+    "CADCHF": "Commd_FX", "XAUUSD": "Metals", "XAGUSD": "Metals",
+    "XPTUSD": "Metals", "XPDUSD": "Metals", "US100": "US_Indices",
+    "US500": "US_Indices", "SPX500": "US_Indices", "US30": "US_Indices",
+    "US2000": "US_Indices", "GER40": "EU_Asia_Idx", "UK100": "EU_Asia_Idx",
+    "JP225": "EU_Asia_Idx", "HK50": "EU_Asia_Idx", "BTCUSD": "Crypto",
+    "ETHUSD": "Crypto", "SOLUSD": "Crypto", "XRPUSD": "Crypto",
+    "ADAUSD": "Crypto", "DOGEUSD": "Crypto", "BNBUSD": "Crypto",
 }
 
-def describe_sl(sl_code: str) -> str:
-    code = str(sl_code).upper().strip()
-    if code in SL_DESCRIPTIONS:
-        return SL_DESCRIPTIONS[code]
-    if code in {"SL01", "SL02", "SL03"}:
-        return "Option A (4H Fib-struktur)"
-    if code in {"SL04", "SL05", "SL06"}:
-        return "Option C (FVG-ytterkant + buffert)"
-    return "Option D (15m svep-botten/topp + ATR-buffert)"
-
-def currency_clusters(sym: str) -> set:
-    if sym in {"US100", "NAS100", "USTEC", "US500", "SPX500", "US30", "US2000"}:
-        return {"US_INDEX"}
-    if sym in {"BTCUSD", "ETHUSD", "SOLUSD", "BNBUSD", "XRPUSD", "ADAUSD", "DOGEUSD"}:
-        return {"CRYPTO"}
-    if sym == "XAUUSD":
-        return {"USD", "XAU"}
-    if sym == "XPTUSD":
-        return {"USD", "XPT"}
-    if len(sym) == 6 and sym.isalpha():
-        return {sym[:3], sym[3:]}
-    return {sym}
-
-def select_best_rules_per_fib(sym_rules: list[dict]) -> list[dict]:
-    """Väljer 1 styrd regel per godkänd Fib-nivå med prioritet på Direct_Limit."""
-    by_fib = {}
-    for r in sym_rules:
-        fib = str(r.get("Fib", "-"))
-        by_fib.setdefault(fib, []).append(r)
-
-    chosen = []
-    for fib in sorted(by_fib.keys()):
-        candidates = sorted(
-            by_fib[fib],
-            key=lambda x: (
-                1 if x.get("Entry") == "Direct_Limit" else 0,
-                x.get("PF_OOS", 0.0),
-                x.get("PF_All", 0.0),
-                x.get("Exp_R", 0.0),
-            ),
-            reverse=True,
-        )
-        chosen.append(candidates[0])
-    return chosen
+def get_cluster(asset: str) -> str:
+    return CLUSTER_MAP.get(asset.upper(), "Other")
 
 @st.cache_data
-def load_rules(path: str) -> list[dict]:
-    if not os.path.exists(path):
-        return []
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    if isinstance(data, list):
-        return data
-    if isinstance(data, dict):
-        return list(data.values())
-    return []
+def load_rules(path: str, fallback=None):
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return [r for r in data if r.get("Asset", "").upper() not in BLOCKED_EXOTICS]
+    return fallback if fallback is not None else []
+
+LOG_FILE = "trades_log.csv"
+LOG_COLS = [
+    "ID", "Date", "Strategy", "Asset", "Cluster", "Direction",
+    "Setup", "Target_R", "Risk_Pct", "Risk_USD", "Status", "PnL_R", "PnL_USD"
+]
 
 def load_journal() -> pd.DataFrame:
-    cols = [
-        "Timestamp", "Strategy", "Asset", "Direction", "Status", "Fib", "Entry_Type",
-        "SL_Code", "Target_R", "Bias", "ADX", "Entry_Price", "SL_Price", "TP_Price",
-        "Risk_Pct", "Risk_USD", "Net_PnL_USD"
-    ]
-    if os.path.exists(JOURNAL_PATH):
-        return pd.read_csv(JOURNAL_PATH)
-    return pd.DataFrame(columns=cols)
+    if os.path.exists(LOG_FILE):
+        df = pd.read_csv(LOG_FILE)
+        for c in LOG_COLS:
+            if c not in df.columns:
+                df[c] = ""
+        return df[LOG_COLS]
+    return pd.DataFrame(columns=LOG_COLS)
 
-def calc_risk_pct(phase: str, start_bal: float, cur_bal: float, hwm: float, high_pf: bool) -> tuple:
-    gain_pct = (cur_bal - start_bal) / start_bal * 100.0
-    dd_hwm = (hwm - cur_bal) / hwm * 100.0 if hwm > 0 else 0.0
-    if phase == "Challenge":
-        if dd_hwm >= 3.0:
-            return (0.75 if high_pf else 0.625), "Drawdown-broms (-3,0 % från HWM)"
-        return (1.50 if high_pf else 1.25), "Standard Challenge-risk"
-    if dd_hwm >= 2.5:
-        return 0.40, "Funded nödbroms (-2,5 % från HWM)"
-    if gain_pct < 2.0:
-        return (0.75 if high_pf else 0.50), "Funded skyddsläge (< +2,0 % buffert)"
-    return (1.00 if high_pf else 0.75), "Funded skördeläge (>= +2,0 % buffert)"
+def save_journal(df: pd.DataFrame):
+    df.to_csv(LOG_FILE, index=False)
 
-# --- PIN-INLOGGNING ---
-if "auth" not in st.session_state:
-    st.session_state.auth = False
-if not st.session_state.auth:
-    st.markdown("<br>", unsafe_allow_html=True)
-    with st.container(border=True):
-        st.markdown("### ⚡ QUANT TERMINAL")
-        st.caption("FTMO • cTrader Risk & Execution Engine (v4_P4)")
-        pin = st.text_input("PIN-kod", type="password", placeholder="••••")
-        if st.button("Lås upp terminal", type="primary", use_container_width=True):
-            if pin == APP_PIN:
-                st.session_state.auth = True
-                st.rerun()
-            else:
-                st.error("Fel PIN-kod.")
-    st.stop()
-
-fvg_rules = load_rules(STRATEGY_FILES["FVG"])
-asia_rules = load_rules(STRATEGY_FILES["Asia Sweep"])
+fvg_rules = load_rules("streamlit_rules_80pass.json", [])
+asia_rules = load_rules("asia_sweep_rules.json", BUILTIN_ASIA_RULES)
 journal = load_journal()
 
-# --- SIDOMENY ---
-with st.sidebar:
-    st.header("⚙️ FTMO Konto (cTrader)")
-    acct_size = st.selectbox("Kontostorlek (USD)", [200000, 400000, 100000, 50000], index=0)
-    phase = st.selectbox("Fas", ["Challenge", "Funded"], index=0)
-    cur_bal = st.number_input("Aktuellt saldo (USD)", value=float(acct_size), step=500.0)
-    hwm_bal = st.number_input("High Water Mark (USD)", value=float(max(acct_size, cur_bal)), step=500.0)
-    st.divider()
-    st.caption(f"FVG-regler: {len(fvg_rules)} st (~0,90 trades/v)")
-    st.caption(f"Asia Sweep-regler: {len(asia_rules)} st" if asia_rules else "Asia Sweep: Väntar på asia_sweep_rules.json")
+# --- HEADER & ACCOUNT STATUS ---
+st.markdown("## 📈 Quant Terminal — FTMO Execution")
+st.caption("V2 Institutional Engine • FVG (48 regler) + Asia Sweep (HK50) • BE: Off")
 
-# --- HEADER & KONTOSTATUS-REMSA ---
-dd_pct = ((hwm_bal - cur_bal) / hwm_bal * 100.0) if hwm_bal > 0 else 0.0
-dd_pill = f'<span class="pill-amber">DD -{dd_pct:.2f}%</span>' if dd_pct >= 2.0 else f'<span class="pill-green">DD -{dd_pct:.2f}%</span>'
+with st.expander("⚙️ Kontoinställningar (FTMO 100k)", expanded=False):
+    c1, c2, c3 = st.columns(3)
+    account_size = c1.number_input("Startkapital ($)", value=100000, step=10000)
+    base_risk_pct = c2.number_input("Basrisk % (B-setup)", value=1.25, step=0.25)
+    aplus_risk_pct = c3.number_input("A+ Risk %", value=1.75, step=0.25)
 
-st.markdown(
-    f"""
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <div>
-            <span style="font-size:1.35rem; font-weight:700; letter-spacing:-0.02em;">⚡ QUANT TERMINAL</span>
-            <span style="color:#64748B; font-size:0.82rem; margin-left:6px;">cTrader v4_P4</span>
-        </div>
-        <span class="pill-green">{phase.upper()}</span>
-    </div>
-    <div class="top-bar">
-        <div>Saldo: <span class="mono">${cur_bal:,.0f}</span></div>
-        <div>HWM: <span class="mono">${hwm_bal:,.0f}</span></div>
-        <div>{dd_pill}</div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+closed_df = journal[journal["Status"].isin(["Win", "Loss", "BE"])]
+open_df = journal[journal["Status"] == "Open"]
 
-tab1, tab2, tab3 = st.tabs(["🎯 Orderkort", "📒 Journal", "📚 Regelbok"])
+realized_pnl = pd.to_numeric(closed_df["PnL_USD"], errors="coerce").sum() if not closed_df.empty else 0.0
+current_equity = account_size + realized_pnl
+open_risk_pct = pd.to_numeric(open_df["Risk_Pct"], errors="coerce").sum() if not open_df.empty else 0.0
+today_str = datetime.now().strftime("%Y-%m-%d")
+today_trades = journal[journal["Date"].astype(str) == today_str]
+today_pnl = pd.to_numeric(today_trades[today_trades["Status"].isin(["Win", "Loss", "BE"])]["PnL_USD"], errors="coerce").sum() if not today_trades.empty else 0.0
+daily_dd_used = max(0.0, (-today_pnl / account_size) * 100.0)
+total_dd_used = max(0.0, (-realized_pnl / account_size) * 100.0)
 
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Aktuellt Kapital", f"${current_equity:,.0f}", f"{(realized_pnl/account_size)*100:+.2f}%")
+m2.metric("Öppen Risk", f"{open_risk_pct:.2f}%", f"{len(open_df)} aktiva")
+m3.metric("Daglig DD", f"{daily_dd_used:.2f}% / 5.0%")
+m4.metric("Total DD", f"{total_dd_used:.2f}% / 10.0%")
+
+if daily_dd_used >= 3.5 or total_dd_used >= 7.5:
+    st.error("🛑 RISKSTOPP: Närmar dig FTMO drawdown-gräns. Pausa nya trades idag.")
+
+tab1, tab2, tab3, tab4 = st.tabs(["🎯 FVG Scanner", "🌏 Asia Sweep", "📂 Aktiv Portfölj", "📒 Journal"])
+
+# --- TAB 1: FVG SCANNER ---
 with tab1:
-    strategy = st.radio("Strategi", ["FVG", "Asia Sweep"], horizontal=True)
-    active_rules = fvg_rules if strategy == "FVG" else asia_rules
+    if not fvg_rules:
+        st.warning("Hittade inga FVG-regler.")
+    else:
+        fvg_assets = sorted(list({r["Asset"] for r in fvg_rules}))
+        sel_asset = st.selectbox("Välj Tillgång (FVG)", fvg_assets)
+        col_a, col_b = st.columns(2)
+        cur_adx = col_a.number_input("Aktuellt ADX (1H/4H)", min_value=0.0, max_value=100.0, value=25.0, step=0.5)
+        direction = col_b.radio("Riktning", ["Long", "Short"], horizontal=True)
+        is_aplus = st.checkbox("⭐ A+ Setup (Full HTF-konfluens & ren struktur)")
 
-    if not active_rules:
-        if strategy == "Asia Sweep":
-            st.info(
-                "**Asia Sweep är redo att kopplas in.** "
-                "När testerna i Colab är godkända sparar du filen som `asia_sweep_rules.json` "
-                "i samma mapp som `app.py` så aktiveras den automatiskt här."
-            )
+        matching = [r for r in fvg_rules if r["Asset"] == sel_asset]
+        best_rule = sorted(matching, key=lambda x: (x.get("PF_OOS", 0), x.get("PF_All", 0)), reverse=True)[0]
+
+        min_adx = float(best_rule.get("Min_ADX", 20.0))
+        adx_ok = cur_adx >= min_adx
+        active_clusters = [get_cluster(a) for a in open_df["Asset"].tolist()] if not open_df.empty else []
+        cluster_name = get_cluster(sel_asset)
+        cluster_ok = cluster_name not in active_clusters
+        risk_to_use = aplus_risk_pct if is_aplus else base_risk_pct
+        risk_cap_ok = (open_risk_pct + risk_to_use) <= 3.75
+
+        st.markdown(
+            f"""
+            <div class="card-highlight">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:1.15rem; font-weight:700; color:#F8FAFC;">{sel_asset} • {best_rule.get('Entry','FVG')}</span>
+                    <span class="badge-green">PF OOS: {best_rule.get('PF_OOS','-')}</span>
+                </div>
+                <div style="color:#CBD5E1; font-size:0.92rem; line-height:1.6;">
+                    <b>Fib / Filter:</b> {best_rule.get('Fib','-')} &nbsp;|&nbsp; <b>SL:</b> {best_rule.get('SL','-')}<br>
+                    <b>Target:</b> {best_rule.get('Target_R','-')}R &nbsp;|&nbsp; <b>Min ADX:</b> {min_adx} &nbsp;|&nbsp; <b>BE:</b> Off<br>
+                    <b>Kluster:</b> {cluster_name} &nbsp;|&nbsp; <b>Risk:</b> {risk_to_use:.2f}% (${current_equity*(risk_to_use/100):,.0f})
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        if not adx_ok:
+            st.error(f"❌ SPÄRRAD: ADX ({cur_adx}) är under kravet ({min_adx}).")
+        elif not cluster_ok:
+            st.warning(f"⚠️ KLUSTERSPÄRR: Du har redan en öppen trade i klustret **{cluster_name}**.")
+        elif not risk_cap_ok:
+            st.error("❌ RISKTAK: Total öppen risk skulle överstiga 3,75 %.")
         else:
-            st.error(f"Saknar `{STRATEGY_FILES['FVG']}` i app-mappen.")
-        st.stop()
+            if st.button("✅ Logga FVG-trade som Öppen", type="primary", use_container_width=True):
+                new_row = pd.DataFrame([{
+                    "ID": len(journal) + 1,
+                    "Date": today_str,
+                    "Strategy": "FVG",
+                    "Asset": sel_asset,
+                    "Cluster": cluster_name,
+                    "Direction": direction,
+                    "Setup": f"{best_rule.get('Fib','')} | SL:{best_rule.get('SL','')}",
+                    "Target_R": best_rule.get("Target_R", 2.0),
+                    "Risk_Pct": risk_to_use,
+                    "Risk_USD": round(current_equity * (risk_to_use / 100.0), 2),
+                    "Status": "Open",
+                    "PnL_R": 0.0,
+                    "PnL_USD": 0.0,
+                }])
+                save_journal(pd.concat([journal, new_row], ignore_index=True))
+                st.success(f"Loggade {sel_asset} ({direction})!")
+                st.rerun()
 
-    approved_syms = sorted({r["Asset"] for r in active_rules if "Asset" in r})
-    c1, c2 = st.columns(2)
-    sym = c1.selectbox(f"Tillgång ({len(approved_syms)} st)", approved_syms)
-    bias_choice = c2.selectbox("HTF Bias (Scanner)", BIAS_OPTIONS)
-
-    bias_code = bias_choice.split()[0]
-    if "Long" in bias_choice:
-        direction = "Long"
-        bias_ok = True
-    elif "Short" in bias_choice:
-        direction = "Short"
-        bias_ok = True
-    else:
-        direction = "Neutral"
-        bias_ok = False
-
-    raw_sym_rules = [r for r in active_rules if r.get("Asset") == sym]
-    fib_winners = select_best_rules_per_fib(raw_sym_rules)
-
-    if len(fib_winners) == 1:
-        rule = fib_winners[0]
-    else:
-        fib_choice = st.radio(
-            f"{sym} har {len(fib_winners)} godkända Fib-zoner — vilken zon testar priset?",
-            range(len(fib_winners)),
-            format_func=lambda i: f"Fib {fib_winners[i]['Fib']} ({fib_winners[i]['Entry']} → {fib_winners[i]['Target_R']:g}R)",
-            horizontal=True,
-        )
-        rule = fib_winners[fib_choice]
-
-    sl_code = str(rule.get("SL", "-"))
-
-    st.markdown(
-        f"""
-        <div class="exec-box">
-            <strong>🎯 ORDERINSTRUKTION ({sym} {direction}):</strong><br>
-            Lägg <strong>{rule.get('Entry')}</strong> på <strong>Fib {rule.get('Fib')}</strong> •
-            SL: <strong>{sl_code}</strong> ({describe_sl(sl_code)}) •
-            Target: <strong>{rule.get('Target_R'):g}R</strong>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    c3, c4 = st.columns(2)
-    entry_px = c3.number_input("Entry-pris (Fib-nivå)", value=1.00000, format="%.5f")
-    sl_px = c4.number_input(f"Stop Loss ({sl_code})", value=0.99700, format="%.5f")
-
-    if strategy == "FVG":
-        c5, c6 = st.columns(2)
-        adx_val = c5.number_input("4H ADX(14)", value=25.0, step=1.0)
-        news_block = c6.checkbox("Röd nyhet ±30 min", value=False)
-    else:
-        adx_val = 25.0
-        news_block = st.checkbox("Röd nyhet ±30 min", value=False)
-
-    # Beräkningar
-    high_pf = bool(rule.get("PF_All", 0.0) >= 1.75)
-    risk_pct, risk_reason = calc_risk_pct(phase, float(acct_size), float(cur_bal), float(hwm_bal), high_pf)
-    risk_usd = cur_bal * (risk_pct / 100.0)
-    sl_dist = abs(entry_px - sl_px)
-    target_r = float(rule.get("Target_R", 2.0))
-    tp_px = entry_px + sl_dist * target_r if direction == "Long" else entry_px - sl_dist * target_r
-
-    # Gemensamma portfölj- & klusterspärrar
-    open_trades = journal[journal["Status"] == "ÖPPEN"] if not journal.empty else journal
-    week_ago = datetime.now() - timedelta(days=7)
-    j_dates = pd.to_datetime(journal["Timestamp"], errors="coerce") if not journal.empty else pd.Series(dtype="datetime64[ns]")
-    week_count = int((j_dates >= week_ago).sum()) if not journal.empty else 0
-    max_conc = 2 if phase == "Funded" else 3
-
-    active_clusters = set()
-    for s_open in open_trades["Asset"].dropna().astype(str):
-        active_clusters |= currency_clusters(s_open)
-    cluster_conflict = bool(currency_clusters(sym) & active_clusters)
-
-    blocks = []
-    if sym in BLOCKED_EXOTICS:
-        blocks.append("Exotic-spärr")
-    if not bias_ok:
-        blocks.append("L0 Neutral — ingen tydlig HTF Bias (rita inte Fib)")
-    min_adx = float(rule.get("Min_ADX", 20.0))
-    if strategy == "FVG" and adx_val < min_adx:
-        blocks.append(f"4H ADX < {min_adx:.0f} (Dvala)")
-    if news_block:
-        blocks.append("Röd nyhet inom ±30 min")
-    if sl_dist == 0:
-        blocks.append("Entry och SL kan inte vara lika")
-    if week_count >= 6:
-        blocks.append(f"Veckotak ({week_count}/6)")
-    if len(open_trades) >= max_conc:
-        blocks.append(f"Max samtidiga trades ({len(open_trades)}/{max_conc})")
-    if cluster_conflict:
-        blocks.append(f"Kluster låst ({', '.join(sorted(currency_clusters(sym) & active_clusters))})")
-
-    if blocks:
-        st.markdown(
-            f'<div class="status-nogo">🛑 <strong>NO-GO:</strong> {" • ".join(blocks)}</div>',
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown(
-            f'<div class="status-go">✅ <strong>GO [{strategy} • {bias_code} {direction}]</strong> — '
-            f'Knappa in <span class="mono">{risk_pct:.3g} %</span> risk i cTrader (<span class="mono">${risk_usd:,.0f}</span>)</div>',
-            unsafe_allow_html=True,
-        )
-
-    with st.container(border=True):
-        dir_badge = "🟢 LONG" if direction == "Long" else ("🔴 SHORT" if direction == "Short" else "⚪ NEUTRAL")
-        st.markdown(f"**cTrader Orderkort • {sym} • {dir_badge} ({bias_code})**")
-        m1, m2 = st.columns(2)
-        m1.metric("Risk i cTrader", f"{risk_pct:.3g} %", f"${risk_usd:,.0f}")
-        m2.metric("Target", f"{target_r:g}R", f"TP: {tp_px:.5f}")
-        m3, m4 = st.columns(2)
-        m3.metric("Entry", f"{entry_px:.5f}", f"{rule.get('Entry', '-')} @ Fib {rule.get('Fib', '-')}")
-        m4.metric("Stop Loss", f"{sl_px:.5f}", f"Regel: {sl_code}")
-        st.caption(f"📍 **SL-placering ({sl_code}):** {describe_sl(sl_code)}")
-        st.caption("🔒 **Management:** Låt löpa till TP • BE: Off • Partials: Nej")
-        st.caption(
-            f"📊 {risk_reason} • PF: {rule.get('PF_All', 0.0):.2f} "
-            f"(OOS: {rule.get('PF_OOS', 0.0):.2f}, N={rule.get('N', 0)})"
-        )
-
-    if st.button(f"Logga {strategy}-trade som ÖPPEN", type="primary", use_container_width=True, disabled=bool(blocks)):
-        new_row = {
-            "Timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
-            "Strategy": strategy, "Asset": sym, "Direction": direction, "Status": "ÖPPEN",
-            "Fib": rule.get("Fib", "-"), "Entry_Type": rule.get("Entry", "-"),
-            "SL_Code": sl_code, "Target_R": target_r, "Bias": bias_code,
-            "ADX": adx_val, "Entry_Price": entry_px, "SL_Price": sl_px, "TP_Price": tp_px,
-            "Risk_Pct": risk_pct, "Risk_USD": round(risk_usd, 2), "Net_PnL_USD": 0.0,
-        }
-        journal = pd.concat([journal, pd.DataFrame([new_row])], ignore_index=True)
-        journal.to_csv(JOURNAL_PATH, index=False)
-        st.toast(f"{strategy}-trade sparad i journalen!")
-
+# --- TAB 2: ASIA SWEEP ---
 with tab2:
-    st.subheader("Live-Journal (FVG + Asia Sweep)")
-    if journal.empty:
-        st.info("Inga trades loggade ännu.")
-    else:
-        filt = st.radio("Visa", ["Alla", "FVG", "Asia Sweep"], horizontal=True)
-        j_view = journal if filt == "Alla" else journal[journal["Strategy"] == filt]
-        st.dataframe(j_view, use_container_width=True, hide_index=True)
+    st.markdown("#### 🌏 Godkänd Asia Sweep v2-regel (5m Engulfing)")
+    for r in asia_rules:
+        st.markdown(
+            f"""
+            <div class="card-highlight">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:1.15rem; font-weight:700; color:#F8FAFC;">{r['Asset']} • {r['Entry']}</span>
+                    <span class="badge-green">PF All: {r['PF_All']} | OOS: {r['PF_OOS']}</span>
+                </div>
+                <div style="color:#CBD5E1; font-size:0.92rem; line-height:1.6;">
+                    <b>Regel:</b> {r['Fib']}<br>
+                    <b>SL:</b> {r['SL']} &nbsp;|&nbsp; <b>Target:</b> EQ50 (~{r['Target_R']}R) &nbsp;|&nbsp; <b>Winrate:</b> {r['WR_%']}%<br>
+                    <b>Monte Carlo:</b> {r['Pass_%']}% FTMO Pass &nbsp;|&nbsp; {r['Ruin_%']}% Ruin
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    a_dir = st.radio("Riktning (HK50)", ["Long", "Short"], horizontal=True, key="asia_dir")
+    if st.button("✅ Logga HK50 Asia Sweep-trade", type="primary", use_container_width=True):
+        r0 = asia_rules[0]
+        new_row = pd.DataFrame([{
+            "ID": len(journal) + 1,
+            "Date": today_str,
+            "Strategy": "Asia_Sweep_v2",
+            "Asset": r0["Asset"],
+            "Cluster": get_cluster(r0["Asset"]),
+            "Direction": a_dir,
+            "Setup": r0["Fib"],
+            "Target_R": r0["Target_R"],
+            "Risk_Pct": base_risk_pct,
+            "Risk_USD": round(current_equity * (base_risk_pct / 100.0), 2),
+            "Status": "Open",
+            "PnL_R": 0.0,
+            "PnL_USD": 0.0,
+        }])
+        save_journal(pd.concat([journal, new_row], ignore_index=True))
+        st.success("Loggade HK50 Asia Sweep!")
+        st.rerun()
 
+# --- TAB 3: AKTIV PORTFÖLJ ---
 with tab3:
-    book_choice = st.radio("Visa regelbok", ["FVG (48 regler)", "Asia Sweep"], horizontal=True)
-    chosen_rules = fvg_rules if book_choice.startswith("FVG") else asia_rules
-    if not chosen_rules:
-        st.info("Inga regler laddade för denna strategi ännu.")
+    if open_df.empty:
+        st.info("Inga öppna trades just nu.")
     else:
-        df_rules = pd.DataFrame(chosen_rules)
-        df_rules["SL_Placering"] = df_rules["SL"].apply(describe_sl)
-        syms_in_book = sorted({r["Asset"] for r in chosen_rules if "Asset" in r})
-        filter_asset = st.selectbox("Filtrera tillgång", [f"Alla ({len(syms_in_book)} st)"] + syms_in_book)
-        if not filter_asset.startswith("Alla"):
-            df_rules = df_rules[df_rules["Asset"] == filter_asset]
-        st.dataframe(df_rules, use_container_width=True, hide_index=True)
+        for idx, row in open_df.iterrows():
+            st.markdown(
+                f"""
+                <div class="card-box">
+                    <b>#{int(row['ID'])} {row['Asset']} ({row['Direction']})</b> — {row['Strategy']}<br>
+                    <span style="color:#94A3B8; font-size:0.85rem;">{row['Setup']} • Risk: {row['Risk_Pct']}% (${row['Risk_USD']})</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            b1, b2, b3 = st.columns(3)
+            if b1.button(f"✅ Vinst (+{row['Target_R']}R)", key=f"win_{idx}"):
+                r_mult = float(row["Target_R"])
+                journal.loc[idx, ["Status", "PnL_R", "PnL_USD"]] = ["Win", r_mult, round(float(row["Risk_USD"]) * r_mult, 2)]
+                save_journal(journal)
+                st.rerun()
+            if b2.button("❌ Förlust (-1R)", key=f"loss_{idx}"):
+                journal.loc[idx, ["Status", "PnL_R", "PnL_USD"]] = ["Loss", -1.0, -float(row["Risk_USD"])]
+                save_journal(journal)
+                st.rerun()
+            if b3.button("⚪ BE (0R)", key=f"be_{idx}"):
+                journal.loc[idx, ["Status", "PnL_R", "PnL_USD"]] = ["BE", 0.0, 0.0]
+                save_journal(journal)
+                st.rerun()
+
+# --- TAB 4: JOURNAL ---
+with tab4:
+    if journal.empty:
+        st.info("Journalen är tom ännu.")
+    else:
+        st.dataframe(journal.sort_values("ID", ascending=False), use_container_width=True, hide_index=True)
+        csv_bytes = journal.to_csv(index=False).encode("utf-8")
+        st.download_button("⬇️ Ladda ner Journal (CSV)", csv_bytes, "ftmo_journal_backup.csv", "text/csv")
