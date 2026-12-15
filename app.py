@@ -44,68 +44,106 @@ st.markdown(
         font-size: 1.35rem !important;
         font-weight: 800 !important;
     }
+    .sec-hdr {
+        color: #93C5FD;
+        font-size: 0.80rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        margin: 14px 0 8px 0;
+        padding-bottom: 4px;
+        border-bottom: 1px solid #1E293B;
+    }
     .status-go {
         background-color: rgba(16, 185, 129, 0.14);
         border: 1.5px solid #10B981;
         color: #6EE7B7;
-        padding: 14px 16px;
+        padding: 13px 16px;
         border-radius: 12px;
-        font-weight: 700;
-        font-size: 1.0rem;
+        font-weight: 800;
+        font-size: 0.98rem;
         text-align: center;
-        margin: 10px 0 14px 0;
+        margin: 10px 0 12px 0;
     }
     .status-aplus {
         background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(59, 130, 246, 0.22) 100%);
         border: 1.5px solid #3B82F6;
         color: #93C5FD;
-        padding: 14px 16px;
+        padding: 13px 16px;
         border-radius: 12px;
         font-weight: 800;
-        font-size: 1.0rem;
+        font-size: 0.98rem;
         text-align: center;
-        margin: 10px 0 14px 0;
+        margin: 10px 0 12px 0;
     }
     .status-stop {
         background-color: rgba(239, 68, 68, 0.14);
         border: 1.5px solid #EF4444;
         color: #FCA5A5;
-        padding: 14px 16px;
+        padding: 13px 16px;
         border-radius: 12px;
-        font-weight: 700;
-        font-size: 1.0rem;
+        font-weight: 800;
+        font-size: 0.98rem;
         text-align: center;
-        margin: 10px 0 14px 0;
+        margin: 10px 0 12px 0;
     }
     .rule-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
     }
     .rule-cell {
         background-color: #111827;
         border: 1px solid #1F2937;
         border-radius: 10px;
-        padding: 12px 14px;
+        padding: 11px 14px;
     }
     .rule-lbl {
         color: #9CA3AF;
-        font-size: 0.72rem;
+        font-size: 0.70rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
     }
     .rule-val {
         color: #F8FAFC;
-        font-size: 1.15rem;
+        font-size: 1.08rem;
         font-weight: 800;
     }
     .rule-sub {
         color: #60A5FA;
-        font-size: 0.80rem;
+        font-size: 0.78rem;
         margin-top: 2px;
+    }
+    .mt5-ticket {
+        background: linear-gradient(135deg, #0F172A 0%, #172554 100%);
+        border: 2px solid #3B82F6;
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin: 10px 0 14px 0;
+    }
+    .mt5-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        font-size: 0.98rem;
+    }
+    .mt5-row:last-child {
+        border-bottom: none;
+    }
+    .mt5-k {
+        color: #94A3B8;
+        font-weight: 600;
+    }
+    .mt5-v {
+        color: #F8FAFC;
+        font-weight: 800;
+        font-family: 'SF Mono', ui-monospace, monospace;
+        font-size: 1.05rem;
     }
     .card-box {
         background-color: #111827;
@@ -137,18 +175,69 @@ SL_DESC = {
 }
 
 ENTRY_DESC = {
-    "Direct_Limit": "Limitorder direkt på Fib-nivån",
-    "CISD": "Invänta 15m CISD (Close igenom motljus)",
-    "Turtle_Soup": "Invänta 15m likviditetssvep (Turtle Soup)",
+    "Direct_Limit": "Limitorder på Fib-nivån",
+    "CISD": "Marknadsorder efter 15m CISD",
+    "Turtle_Soup": "Marknadsorder efter 15m svep",
 }
 
-# Mappa JSON-namn till exakta OANDA/TradingView-namn i din Screener
 SYMBOL_DISPLAY_MAP = {
     "US2000": "US2000USD",
     "US100": "NAS100USD",
     "GER40": "DE30EUR",
     "USOIL": "WTICOUSD",
 }
+
+# Exakt symbolnamn inne i FTMO MT5-appen
+MT5_SYMBOL_MAP = {
+    "US2000USD": "US2000.cash",
+    "NAS100USD": "US100.cash",
+    "DE30EUR":   "GER40.cash",
+    "WTICOUSD":  "USOIL.cash",
+    "HK50":      "HK50.cash",
+}
+
+def get_mt5_symbol(asset: str) -> str:
+    return MT5_SYMBOL_MAP.get(asset.upper(), asset.upper())
+
+def get_mt5_order_type(entry_code: str, direction: str) -> str:
+    if entry_code == "Direct_Limit":
+        return "Buy Limit" if direction == "Long" else "Sell Limit"
+    return "Market Execution (Buy)" if direction == "Long" else "Market Execution (Sell)"
+
+CONTRACT_SPECS = {
+    "EURUSD":    (100000.0, 1.0),
+    "GBPUSD":    (100000.0, 1.0),
+    "AUDUSD":    (100000.0, 1.0),
+    "USDCAD":    (100000.0, 0.72),
+    "GBPJPY":    (100000.0, 0.0065),
+    "AUDJPY":    (100000.0, 0.0065),
+    "GBPCHF":    (100000.0, 1.13),
+    "AUDCHF":    (100000.0, 1.13),
+    "GBPNZD":    (100000.0, 0.58),
+    "AUDNZD":    (100000.0, 0.58),
+    "NZDCAD":    (100000.0, 0.72),
+    "XAUUSD":    (100.0,    1.0),
+    "XAGUSD":    (5000.0,   1.0),
+    "XPTUSD":    (100.0,    1.0),
+    "US2000USD": (1.0,      1.0),
+    "NAS100USD": (1.0,      1.0),
+    "DE30EUR":   (1.0,      1.08),
+    "WTICOUSD":  (100.0,    1.0),
+    "DOGEUSD":   (1.0,      1.0),
+    "HK50":      (1.0,      0.128),
+}
+
+def calc_mt5_lots(asset: str, entry_px: float, sl_px: float, risk_usd: float) -> float:
+    dist = abs(entry_px - sl_px)
+    if dist <= 0:
+        return 0.0
+    c_size, quote_to_usd = CONTRACT_SPECS.get(asset.upper(), (100000.0, 1.0))
+    if asset.upper() == "USDCAD" and entry_px > 0:
+        quote_to_usd = 1.0 / entry_px
+    elif asset.upper().endswith("JPY") and entry_px > 0:
+        quote_to_usd = 1.0 / 153.0
+    usd_per_lot_per_point = c_size * quote_to_usd
+    return round(risk_usd / (dist * usd_per_lot_per_point), 2)
 
 EXTRA_FVG_RULES = [
     {"Asset": "XAGUSD",    "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.65, "PF_OOS": 1.80},
@@ -219,8 +308,8 @@ def load_rules(path: str, fallback=None):
 LOG_FILE = "trades_log.csv"
 LOG_COLS = [
     "ID", "Date", "Strategy", "Asset", "Cluster", "Direction",
-    "Bias", "ADX", "Grade", "Setup", "Target_R", "Risk_Pct",
-    "Risk_USD", "Status", "PnL_R", "PnL_USD"
+    "Bias", "ADX", "Grade", "Lots", "Entry_Px", "SL_Px", "TP_Px",
+    "Setup", "Target_R", "Risk_Pct", "Risk_USD", "Status", "PnL_R", "PnL_USD"
 ]
 
 def load_journal() -> pd.DataFrame:
@@ -275,14 +364,15 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 ])
 
 with tab1:
+    st.markdown('<div class="sec-hdr">📥 STEG 1: MATA IN FRÅN TRADINGVIEW</div>', unsafe_allow_html=True)
     fvg_assets = sorted(list({r["Asset"] for r in fvg_rules}))
     c_sel1, c_sel2 = st.columns([2, 1])
-    sel_asset = c_sel1.selectbox("1. Välj Tillgång (19 st 4H FVG)", fvg_assets)
-    direction = c_sel2.radio("2. Riktning", ["Long", "Short"], horizontal=True)
+    sel_asset = c_sel1.selectbox("Tillgång (från Screener)", fvg_assets)
+    direction = c_sel2.radio("Riktning", ["Long", "Short"], horizontal=True)
 
     c_adx1, c_adx2 = st.columns([1, 1])
-    cur_adx = c_adx1.number_input("3. Aktuellt 4H ADX", min_value=0.0, max_value=100.0, value=24.0, step=0.5)
-    bias_choice = c_adx2.selectbox("4. HTF Bias (från Screener)", ["L1", "L2", "L3"], index=1)
+    cur_adx = c_adx1.number_input("4H ADX (från Screener)", min_value=0.0, max_value=100.0, value=24.0, step=0.5)
+    bias_choice = c_adx2.selectbox("HTF Bias (från Screener)", ["L1", "L2", "L3"], index=1)
 
     matching = [r for r in fvg_rules if r["Asset"] == sel_asset]
     best_rule = sorted(matching, key=lambda x: (x.get("PF_OOS", 0), x.get("PF_All", 0)), reverse=True)[0]
@@ -303,6 +393,7 @@ with tab1:
     sl_text = SL_DESC.get(sl_code, sl_code)
     ent_code = str(best_rule.get("Entry", "Direct_Limit"))
     ent_text = ENTRY_DESC.get(ent_code, ent_code)
+    target_r = float(best_rule.get("Target_R", 2.0))
 
     if not adx_ok:
         st.markdown(f'<div class="status-stop">🔴 SPÄRRAD: 4H ADX ({cur_adx}) är under kravet ({min_adx})</div>', unsafe_allow_html=True)
@@ -311,40 +402,70 @@ with tab1:
     elif not risk_cap_ok:
         st.markdown('<div class="status-stop">🔴 RISKTAK: Max 3.75% total öppen risk uppnådd</div>', unsafe_allow_html=True)
     elif is_aplus:
-        st.markdown(f'<div class="status-aplus">⭐ A+ SETUP ({bias_choice} + ADX {cur_adx}) — 1.75% RISK • [{cluster_name}] LEDIGT</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="status-aplus">⭐ GODKÄND A+ ({bias_choice} + ADX {cur_adx}) • 1.75% RISK (${risk_usd:,.0f}) • [{cluster_name}] LEDIGT</div>', unsafe_allow_html=True)
     else:
-        st.markdown(f'<div class="status-go">🟢 STANDARD SETUP ({bias_choice} + ADX {cur_adx}) — 1.25% RISK • [{cluster_name}] LEDIGT</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="status-go">🟢 GODKÄND STANDARD ({bias_choice} + ADX {cur_adx}) • 1.25% RISK (${risk_usd:,.0f}) • [{cluster_name}] LEDIGT</div>', unsafe_allow_html=True)
 
     st.markdown(
         f"""
         <div class="rule-grid">
             <div class="rule-cell">
-                <div class="rule-lbl">Fibonacci Entry</div>
-                <div class="rule-val">{best_rule.get('Fib','-')}</div>
+                <div class="rule-lbl">Var du fäster Entry</div>
+                <div class="rule-val">Fib {best_rule.get('Fib','-')}</div>
                 <div class="rule-sub">Larm vid {'0.45' if str(best_rule.get('Fib'))=='0.50' else '0.56'}</div>
             </div>
             <div class="rule-cell">
-                <div class="rule-lbl">Entry-metod</div>
-                <div class="rule-val">{ent_code}</div>
-                <div class="rule-sub">{ent_text}</div>
-            </div>
-            <div class="rule-cell">
-                <div class="rule-lbl">Stop Loss ({sl_code})</div>
-                <div class="rule-val" style="font-size:0.98rem;">{sl_text}</div>
-                <div class="rule-sub">Break-Even: OFF</div>
-            </div>
-            <div class="rule-cell">
-                <div class="rule-lbl">Target & Risk ({grade_str})</div>
-                <div class="rule-val">{best_rule.get('Target_R','-')}R &nbsp;•&nbsp; ${risk_usd:,.0f}</div>
-                <div class="rule-sub">Risk: {risk_to_use:.2f}% | Bias: {bias_choice}</div>
+                <div class="rule-lbl">Var du fäster Stop Loss</div>
+                <div class="rule-val" style="font-size:0.95rem;">{sl_text}</div>
+                <div class="rule-sub">{sl_code} • Break-Even: OFF</div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    if adx_ok and cluster_ok and risk_cap_ok:
-        if st.button(f"✅ Logga {sel_asset} ({direction} • {bias_choice} • {grade_str})", type="primary", use_container_width=True):
+    kp1, kp2, kp3 = st.columns(3)
+    entry_px = kp1.number_input("Entry-pris (TV)", min_value=0.0, value=0.0, format="%.5f", key="fvg_ent")
+    sl_px = kp2.number_input("Stop Loss-pris (TV)", min_value=0.0, value=0.0, format="%.5f", key="fvg_sl")
+    custom_tp = kp3.number_input("TP-pris (lämna 0 = auto)", min_value=0.0, value=0.0, format="%.5f", key="fvg_tp")
+
+    lots = 0.0
+    tp_px = 0.0
+    sl_dir_ok = True
+    if entry_px > 0 and sl_px > 0:
+        if direction == "Long" and sl_px >= entry_px:
+            sl_dir_ok = False
+            st.error("⚠️ FEL RIKTNING: På en **Long** måste Stop Loss ligga **under** Entry-priset.")
+        elif direction == "Short" and sl_px <= entry_px:
+            sl_dir_ok = False
+            st.error("⚠️ FEL RIKTNING: På en **Short** måste Stop Loss ligga **över** Entry-priset.")
+        else:
+            sl_dist = abs(entry_px - sl_px)
+            auto_tp = entry_px + (target_r * sl_dist) if direction == "Long" else entry_px - (target_r * sl_dist)
+            tp_px = custom_tp if custom_tp > 0 else auto_tp
+            real_rr = abs(tp_px - entry_px) / sl_dist
+            lots = calc_mt5_lots(sel_asset, entry_px, sl_px, risk_usd)
+            mt5_sym = get_mt5_symbol(sel_asset)
+            mt5_ord = get_mt5_order_type(ent_code, direction)
+
+            st.markdown('<div class="sec-hdr">📲 STEG 2: KNAPPA IN EXAKT DETTA I MT5 PÅ IPHONE</div>', unsafe_allow_html=True)
+            st.markdown(
+                f"""
+                <div class="mt5-ticket">
+                    <div class="mt5-row"><span class="mt5-k">1. Symbol i MT5</span><span class="mt5-v">{mt5_sym}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">2. Ordertyp</span><span class="mt5-v" style="color:#93C5FD;">{mt5_ord}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">3. Lots (Volym)</span><span class="mt5-v" style="color:#34D399; font-size:1.2rem;">{lots:.2f}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">4. Price (Entry)</span><span class="mt5-v">{entry_px:.5g}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">5. Stop Loss (SL)</span><span class="mt5-v" style="color:#FCA5A5;">{sl_px:.5g}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">6. Take Profit ({real_rr:.1f}R)</span><span class="mt5-v" style="color:#6EE7B7;">{tp_px:.5g}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">7. Trailing Stop</span><span class="mt5-v" style="color:#94A3B8;">AV (BE: Off)</span></div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    if adx_ok and cluster_ok and risk_cap_ok and sl_dir_ok:
+        if st.button(f"✅ STEG 3: Logga {sel_asset} ({lots:.2f} lots) i Journalen", type="primary", use_container_width=True):
             new_row = pd.DataFrame([{
                 "ID": len(journal) + 1,
                 "Date": today_str,
@@ -355,8 +476,12 @@ with tab1:
                 "Bias": bias_choice,
                 "ADX": cur_adx,
                 "Grade": grade_str,
+                "Lots": lots,
+                "Entry_Px": round(entry_px, 5) if entry_px > 0 else "",
+                "SL_Px": round(sl_px, 5) if sl_px > 0 else "",
+                "TP_Px": round(tp_px, 5) if tp_px > 0 else "",
                 "Setup": f"Fib {best_rule.get('Fib','')} | {ent_code} | {sl_code}",
-                "Target_R": best_rule.get("Target_R", 2.0),
+                "Target_R": target_r,
                 "Risk_Pct": risk_to_use,
                 "Risk_USD": round(risk_usd, 2),
                 "Status": "Open",
@@ -364,74 +489,88 @@ with tab1:
                 "PnL_USD": 0.0,
             }])
             save_journal(pd.concat([journal, new_row], ignore_index=True))
-            st.success(f"Loggade {sel_asset} ({direction} • {bias_choice} • {grade_str})!")
+            st.success(f"Loggade {sel_asset} ({lots:.2f} lots)!")
             st.rerun()
 
 with tab2:
     r0 = asia_rules[0]
     risk_asia = current_equity * (base_risk_pct / 100.0)
-    st.markdown('<div class="status-go">🌏 HK50 • ENDA GODKÄNDA ASIA SWEEP-REGELN</div>', unsafe_allow_html=True)
-    st.markdown(
-        f"""
-        <div class="rule-grid">
-            <div class="rule-cell">
-                <div class="rule-lbl">Tidsfönster & Trigger</div>
-                <div class="rule-val" style="font-size:1.0rem;">07:00 – 10:00 CET</div>
-                <div class="rule-sub">15m svep av Asian H/L + PDH/PDL</div>
-            </div>
-            <div class="rule-cell">
-                <div class="rule-lbl">Entry (5m-graf)</div>
-                <div class="rule-val" style="font-size:1.0rem;">5m Body Engulfing</div>
-                <div class="rule-sub">Inom ljus 1–6 (EB 1–6)</div>
-            </div>
-            <div class="rule-cell">
-                <div class="rule-lbl">Stop Loss</div>
-                <div class="rule-val" style="font-size:1.0rem;">15m Svep ± 0.30 ATR</div>
-                <div class="rule-sub">Break-Even: OFF</div>
-            </div>
-            <div class="rule-cell">
-                <div class="rule-lbl">Target & Risk</div>
-                <div class="rule-val">EQ50 (~1.2R) • ${risk_asia:,.0f}</div>
-                <div class="rule-sub">Winrate: {r0['WR_%']}% | Pass: {r0['Pass_%']}%</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div class="status-go">🌏 HK50 ASIA SWEEP (07:00–10:00 CET • PDH/PDL + 5m ENGULFING)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec-hdr">📥 STEG 1: MATA IN PRISER FRÅN LARM & 5M-GRAF</div>', unsafe_allow_html=True)
+
     a_dir = st.radio("Riktning (HK50)", ["Long", "Short"], horizontal=True, key="asia_dir")
-    if st.button("✅ Logga HK50 Asia Sweep", type="primary", use_container_width=True):
-        new_row = pd.DataFrame([{
-            "ID": len(journal) + 1,
-            "Date": today_str,
-            "Strategy": "Asia_Sweep_v2",
-            "Asset": "HK50",
-            "Cluster": get_cluster("HK50"),
-            "Direction": a_dir,
-            "Bias": "PDH/PDL",
-            "ADX": 0.0,
-            "Grade": "Standard",
-            "Setup": "LON 07-10 + PDH/PDL + 5m Engulf | SL 0.30 ATR",
-            "Target_R": r0["Target_R"],
-            "Risk_Pct": base_risk_pct,
-            "Risk_USD": round(risk_asia, 2),
-            "Status": "Open",
-            "PnL_R": 0.0,
-            "PnL_USD": 0.0,
-        }])
-        save_journal(pd.concat([journal, new_row], ignore_index=True))
-        st.success("Loggade HK50!")
-        st.rerun()
+    ak1, ak2, ak3 = st.columns(3)
+    a_ent = ak1.number_input("Entry-pris (5m)", min_value=0.0, value=0.0, format="%.1f", key="asia_ent")
+    a_sl = ak2.number_input("SL-pris (från larm)", min_value=0.0, value=0.0, format="%.1f", key="asia_sl")
+    a_tp = ak3.number_input("TP EQ50 (från larm)", min_value=0.0, value=0.0, format="%.1f", key="asia_tp")
+
+    a_lots = 0.0
+    a_dir_ok = True
+    if a_ent > 0 and a_sl > 0:
+        if a_dir == "Long" and a_sl >= a_ent:
+            a_dir_ok = False
+            st.error("⚠️ FEL RIKTNING: På HK50 **Long** måste SL ligga **under** Entry.")
+        elif a_dir == "Short" and a_sl <= a_ent:
+            a_dir_ok = False
+            st.error("⚠️ FEL RIKTNING: På HK50 **Short** måste SL ligga **över** Entry.")
+        else:
+            a_lots = calc_mt5_lots("HK50", a_ent, a_sl, risk_asia)
+            a_ord = "Market Execution (Buy)" if a_dir == "Long" else "Market Execution (Sell)"
+            st.markdown('<div class="sec-hdr">📲 STEG 2: KNAPPA IN EXAKT DETTA I MT5 PÅ IPHONE</div>', unsafe_allow_html=True)
+            st.markdown(
+                f"""
+                <div class="mt5-ticket">
+                    <div class="mt5-row"><span class="mt5-k">1. Symbol i MT5</span><span class="mt5-v">HK50.cash</span></div>
+                    <div class="mt5-row"><span class="mt5-k">2. Ordertyp</span><span class="mt5-v" style="color:#93C5FD;">{a_ord}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">3. Lots (Volym)</span><span class="mt5-v" style="color:#34D399; font-size:1.2rem;">{a_lots:.2f}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">4. Stop Loss (SL)</span><span class="mt5-v" style="color:#FCA5A5;">{a_sl:.1f}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">5. Take Profit (EQ50)</span><span class="mt5-v" style="color:#6EE7B7;">{a_tp if a_tp>0 else 'Se larm'}</span></div>
+                    <div class="mt5-row"><span class="mt5-k">6. Trailing Stop</span><span class="mt5-v" style="color:#94A3B8;">AV (BE: Off)</span></div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    if a_dir_ok:
+        if st.button(f"✅ STEG 3: Logga HK50 ({a_lots:.2f} lots) i Journalen", type="primary", use_container_width=True):
+            new_row = pd.DataFrame([{
+                "ID": len(journal) + 1,
+                "Date": today_str,
+                "Strategy": "Asia_Sweep_v2",
+                "Asset": "HK50",
+                "Cluster": get_cluster("HK50"),
+                "Direction": a_dir,
+                "Bias": "PDH/PDL",
+                "ADX": 0.0,
+                "Grade": "Standard",
+                "Lots": a_lots,
+                "Entry_Px": a_ent if a_ent > 0 else "",
+                "SL_Px": a_sl if a_sl > 0 else "",
+                "TP_Px": a_tp if a_tp > 0 else "",
+                "Setup": "LON 07-10 + PDH/PDL + 5m Engulf | SL 0.30 ATR",
+                "Target_R": r0["Target_R"],
+                "Risk_Pct": base_risk_pct,
+                "Risk_USD": round(risk_asia, 2),
+                "Status": "Open",
+                "PnL_R": 0.0,
+                "PnL_USD": 0.0,
+            }])
+            save_journal(pd.concat([journal, new_row], ignore_index=True))
+            st.success(f"Loggade HK50 ({a_lots:.2f} lots)!")
+            st.rerun()
 
 with tab3:
     if open_df.empty:
         st.info("Inga öppna trades just nu.")
     else:
         for idx, row in open_df.iterrows():
+            lot_txt = f" • {row['Lots']} lots" if str(row.get("Lots", "")) not in ("", "0", "0.0", "nan") else ""
+            px_txt = f" | Entry: {row['Entry_Px']} • SL: {row['SL_Px']} • TP: {row['TP_Px']}" if str(row.get("Entry_Px", "")) not in ("", "nan") else ""
             st.markdown(
                 f"""
                 <div class="card-box">
-                    <div style="font-size:1.1rem; font-weight:800; color:#F8FAFC;">#{int(row['ID'])} {row['Asset']} — {row['Direction']} ({row['Bias']} • {row['Grade']})</div>
-                    <div style="color:#9CA3AF; font-size:0.88rem; margin-top:4px;">{row['Setup']} • Kluster: [{row['Cluster']}] • Risk: ${row['Risk_USD']}</div>
+                    <div style="font-size:1.1rem; font-weight:800; color:#F8FAFC;">#{int(row['ID'])} {row['Asset']} — {row['Direction']}{lot_txt} ({row['Bias']} • {row['Grade']})</div>
+                    <div style="color:#9CA3AF; font-size:0.86rem; margin-top:4px;">{row['Setup']} • [{row['Cluster']}] • Risk: ${row['Risk_USD']}{px_txt}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -458,9 +597,10 @@ with tab4:
         r = sorted([x for x in fvg_rules if x["Asset"] == asset], key=lambda x: x.get("PF_OOS", 0), reverse=True)[0]
         book_rows.append({
             "Tillgång": asset,
+            "MT5 Symbol": get_mt5_symbol(asset),
             "Kluster": get_cluster(asset),
             "Fib": r.get("Fib", "-"),
-            "Entry": r.get("Entry", "-"),
+            "Ordertyp": r.get("Entry", "-"),
             "Stop Loss": SL_DESC.get(str(r.get("SL", "")), r.get("SL", "-")),
             "Target": f"{r.get('Target_R', '-')}R",
         })
