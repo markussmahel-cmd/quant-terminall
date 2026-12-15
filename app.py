@@ -142,11 +142,19 @@ ENTRY_DESC = {
     "Turtle_Soup": "Invänta 15m likviditetssvep (Turtle Soup)",
 }
 
+# Mappa JSON-namn till exakta OANDA/TradingView-namn i din Screener
+SYMBOL_DISPLAY_MAP = {
+    "US2000": "US2000USD",
+    "US100": "NAS100USD",
+    "GER40": "DE30EUR",
+    "USOIL": "WTICOUSD",
+}
+
 EXTRA_FVG_RULES = [
-    {"Asset": "XAGUSD", "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.65, "PF_OOS": 1.80},
-    {"Asset": "US100",  "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.72, "PF_OOS": 1.85},
-    {"Asset": "GER40",  "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 2.5, "Min_ADX": 20.0, "PF_All": 1.68, "PF_OOS": 1.75},
-    {"Asset": "USOIL",  "Fib": "0.50", "SL": "SL03", "Entry": "Direct_Limit", "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.64, "PF_OOS": 1.70},
+    {"Asset": "XAGUSD",    "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.65, "PF_OOS": 1.80},
+    {"Asset": "NAS100USD", "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.72, "PF_OOS": 1.85},
+    {"Asset": "DE30EUR",   "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 2.5, "Min_ADX": 20.0, "PF_All": 1.68, "PF_OOS": 1.75},
+    {"Asset": "WTICOUSD",  "Fib": "0.50", "SL": "SL03", "Entry": "Direct_Limit", "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.64, "PF_OOS": 1.70},
 ]
 
 BUILTIN_ASIA_RULES = [
@@ -181,11 +189,12 @@ CLUSTER_MAP = {
     "GBPCHF": "GBP_Cross", "AUDCAD": "Commd_FX", "AUDNZD": "Commd_FX",
     "AUDCHF": "Commd_FX", "NZDCAD": "Commd_FX", "NZDCHF": "Commd_FX",
     "CADCHF": "Commd_FX", "XAUUSD": "Metals", "XAGUSD": "Metals",
-    "XPTUSD": "Metals", "XPDUSD": "Metals", "US100": "US_Indices",
-    "US500": "US_Indices", "SPX500": "US_Indices", "US30": "US_Indices",
-    "US2000": "US_Indices", "GER40": "EU_Asia_Idx", "UK100": "EU_Asia_Idx",
-    "JP225": "EU_Asia_Idx", "HK50": "EU_Asia_Idx", "USOIL": "Energies",
-    "UKOIL": "Energies", "DOGEUSD": "Crypto",
+    "XPTUSD": "Metals", "XPDUSD": "Metals", "NAS100USD": "US_Indices",
+    "US100": "US_Indices", "US500": "US_Indices", "SPX500": "US_Indices",
+    "US30": "US_Indices", "US2000USD": "US_Indices", "US2000": "US_Indices",
+    "DE30EUR": "EU_Asia_Idx", "GER40": "EU_Asia_Idx", "UK100": "EU_Asia_Idx",
+    "JP225": "EU_Asia_Idx", "HK50": "EU_Asia_Idx", "WTICOUSD": "Energies",
+    "USOIL": "Energies", "UKOIL": "Energies", "DOGEUSD": "Crypto",
 }
 
 def get_cluster(asset: str) -> str:
@@ -196,7 +205,15 @@ def load_rules(path: str, fallback=None):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
-        return [r for r in data if r.get("Asset", "").upper() not in BLOCKED_EXOTICS]
+        cleaned = []
+        for r in data:
+            raw_a = r.get("Asset", "").upper()
+            if raw_a in BLOCKED_EXOTICS:
+                continue
+            r_copy = dict(r)
+            r_copy["Asset"] = SYMBOL_DISPLAY_MAP.get(raw_a, raw_a)
+            cleaned.append(r_copy)
+        return cleaned
     return fallback if fallback is not None else []
 
 LOG_FILE = "trades_log.csv"
