@@ -147,7 +147,6 @@ EXTRA_FVG_RULES = [
     {"Asset": "US100",  "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.72, "PF_OOS": 1.85},
     {"Asset": "GER40",  "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 2.5, "Min_ADX": 20.0, "PF_All": 1.68, "PF_OOS": 1.75},
     {"Asset": "USOIL",  "Fib": "0.50", "SL": "SL03", "Entry": "Direct_Limit", "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.64, "PF_OOS": 1.70},
-    {"Asset": "BTCUSD", "Fib": "0.62", "SL": "SL12", "Entry": "Turtle_Soup",  "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.70, "PF_OOS": 1.80},
 ]
 
 BUILTIN_ASIA_RULES = [
@@ -170,7 +169,7 @@ BUILTIN_ASIA_RULES = [
     }
 ]
 
-BLOCKED_EXOTICS = {"EURNOK", "USDNOK", "EURSEK", "USDSEK", "USDMXN", "USDZAR"}
+BLOCKED_EXOTICS = {"EURNOK", "USDNOK", "EURSEK", "USDSEK", "USDMXN", "USDZAR", "BTCUSD"}
 CLUSTER_MAP = {
     "EURUSD": "USD_Core", "GBPUSD": "USD_Core", "AUDUSD": "USD_Core",
     "NZDUSD": "USD_Core", "USDCAD": "USD_Core", "USDCHF": "USD_Core",
@@ -186,9 +185,7 @@ CLUSTER_MAP = {
     "US500": "US_Indices", "SPX500": "US_Indices", "US30": "US_Indices",
     "US2000": "US_Indices", "GER40": "EU_Asia_Idx", "UK100": "EU_Asia_Idx",
     "JP225": "EU_Asia_Idx", "HK50": "EU_Asia_Idx", "USOIL": "Energies",
-    "UKOIL": "Energies", "BTCUSD": "Crypto", "ETHUSD": "Crypto",
-    "SOLUSD": "Crypto", "XRPUSD": "Crypto", "ADAUSD": "Crypto",
-    "DOGEUSD": "Crypto", "BNBUSD": "Crypto",
+    "UKOIL": "Energies", "DOGEUSD": "Crypto",
 }
 
 def get_cluster(asset: str) -> str:
@@ -229,9 +226,9 @@ journal = load_journal()
 
 st.markdown("### 📈 Quant Terminal")
 
-with st.expander("⚙️ Kontoinställningar (100k FTMO)", expanded=False):
+with st.expander("⚙️ Kontoinställningar (200k FTMO)", expanded=False):
     c1, c2, c3 = st.columns(3)
-    account_size = c1.number_input("Startkapital ($)", value=100000, step=10000)
+    account_size = c1.number_input("Startkapital ($)", value=200000, step=10000)
     base_risk_pct = c2.number_input("Basrisk % (L2/L3)", value=1.25, step=0.25)
     aplus_risk_pct = c3.number_input("A+ Risk % (L1 + ADX≥25)", value=1.75, step=0.25)
 
@@ -263,7 +260,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 with tab1:
     fvg_assets = sorted(list({r["Asset"] for r in fvg_rules}))
     c_sel1, c_sel2 = st.columns([2, 1])
-    sel_asset = c_sel1.selectbox("1. Välj Tillgång", fvg_assets)
+    sel_asset = c_sel1.selectbox("1. Välj Tillgång (19 st 4H FVG)", fvg_assets)
     direction = c_sel2.radio("2. Riktning", ["Long", "Short"], horizontal=True)
 
     c_adx1, c_adx2 = st.columns([1, 1])
@@ -279,7 +276,6 @@ with tab1:
     cluster_name = get_cluster(sel_asset)
     cluster_ok = cluster_name not in active_clusters
 
-    # AUTOMATISK A+ BERÄKNING: L1 + ADX >= 25.0 -> 1.75% RISK
     is_aplus = (bias_choice == "L1") and (cur_adx >= 25.0)
     grade_str = "A+" if is_aplus else "Standard"
     risk_to_use = aplus_risk_pct if is_aplus else base_risk_pct
@@ -439,7 +435,7 @@ with tab3:
                 st.rerun()
 
 with tab4:
-    st.markdown("#### 📋 Alla 20 FVG-tillgångar i klartext")
+    st.markdown("#### 📋 Alla 19 FVG-tillgångar i klartext")
     book_rows = []
     for asset in sorted(list({r["Asset"] for r in fvg_rules})):
         r = sorted([x for x in fvg_rules if x["Asset"] == asset], key=lambda x: x.get("PF_OOS", 0), reverse=True)[0]
