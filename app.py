@@ -11,7 +11,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# --- REN, MOBILANPASSAD DARK MODE DESIGN ---
 st.markdown(
     """
     <style>
@@ -52,6 +51,17 @@ st.markdown(
         padding: 14px 16px;
         border-radius: 12px;
         font-weight: 700;
+        font-size: 1.0rem;
+        text-align: center;
+        margin: 10px 0 14px 0;
+    }
+    .status-aplus {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(59, 130, 246, 0.22) 100%);
+        border: 1.5px solid #3B82F6;
+        color: #93C5FD;
+        padding: 14px 16px;
+        border-radius: 12px;
+        font-weight: 800;
         font-size: 1.0rem;
         text-align: center;
         margin: 10px 0 14px 0;
@@ -109,7 +119,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- KLARTEXT FÖR SL-KODER & ENTRY-METODER ---
 SL_DESC = {
     "SL01": "Bakom FVG-ljus 1 + 0.10 ATR",
     "SL02": "Bakom FVG-ljus 1 + 0.20 ATR",
@@ -196,7 +205,8 @@ def load_rules(path: str, fallback=None):
 LOG_FILE = "trades_log.csv"
 LOG_COLS = [
     "ID", "Date", "Strategy", "Asset", "Cluster", "Direction",
-    "Setup", "Target_R", "Risk_Pct", "Risk_USD", "Status", "PnL_R", "PnL_USD"
+    "Bias", "ADX", "Grade", "Setup", "Target_R", "Risk_Pct",
+    "Risk_USD", "Status", "PnL_R", "PnL_USD"
 ]
 
 def load_journal() -> pd.DataFrame:
@@ -217,14 +227,13 @@ fvg_rules = base_fvg + [r for r in EXTRA_FVG_RULES if r["Asset"].upper() not in 
 asia_rules = load_rules("asia_sweep_rules.json", BUILTIN_ASIA_RULES)
 journal = load_journal()
 
-# --- TOPPHEADER & FTMO KONTOSTATUS ---
 st.markdown("### 📈 Quant Terminal")
 
 with st.expander("⚙️ Kontoinställningar (100k FTMO)", expanded=False):
     c1, c2, c3 = st.columns(3)
     account_size = c1.number_input("Startkapital ($)", value=100000, step=10000)
-    base_risk_pct = c2.number_input("Basrisk %", value=1.25, step=0.25)
-    aplus_risk_pct = c3.number_input("A+ Risk %", value=1.75, step=0.25)
+    base_risk_pct = c2.number_input("Basrisk % (L2/L3)", value=1.25, step=0.25)
+    aplus_risk_pct = c3.number_input("A+ Risk % (L1 + ADX≥25)", value=1.75, step=0.25)
 
 closed_df = journal[journal["Status"].isin(["Win", "Loss", "BE"])]
 open_df = journal[journal["Status"] == "Open"]
@@ -251,7 +260,6 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "🎯 4H FVG", "🌏 Asia HK50", "📂 Öppna", "📋 Regelbok", "📒 Journal"
 ])
 
-# --- TAB 1: TYDLIG FVG CHECKLISTA ---
 with tab1:
     fvg_assets = sorted(list({r["Asset"] for r in fvg_rules}))
     c_sel1, c_sel2 = st.columns([2, 1])
@@ -260,7 +268,7 @@ with tab1:
 
     c_adx1, c_adx2 = st.columns([1, 1])
     cur_adx = c_adx1.number_input("3. Aktuellt 4H ADX", min_value=0.0, max_value=100.0, value=24.0, step=0.5)
-    is_aplus = c_adx2.checkbox("⭐ A+ Setup (1.75% risk)", help="Full HTF-konfluens (L1) & kristallklar struktur")
+    bias_choice = c_adx2.selectbox("4. HTF Bias (från Screener)", ["L1", "L2", "L3"], index=1)
 
     matching = [r for r in fvg_rules if r["Asset"] == sel_asset]
     best_rule = sorted(matching, key=lambda x: (x.get("PF_OOS", 0), x.get("PF_All", 0)), reverse=True)[0]
@@ -270,6 +278,10 @@ with tab1:
     active_clusters = [get_cluster(a) for a in open_df["Asset"].tolist()] if not open_df.empty else []
     cluster_name = get_cluster(sel_asset)
     cluster_ok = cluster_name not in active_clusters
+
+    # AUTOMATISK A+ BERÄKNING: L1 + ADX >= 25.0 -> 1.75% RISK
+    is_aplus = (bias_choice == "L1") and (cur_adx >= 25.0)
+    grade_str = "A+" if is_aplus else "Standard"
     risk_to_use = aplus_risk_pct if is_aplus else base_risk_pct
     risk_usd = current_equity * (risk_to_use / 100.0)
     risk_cap_ok = (open_risk_pct + risk_to_use) <= 3.75
@@ -279,17 +291,17 @@ with tab1:
     ent_code = str(best_rule.get("Entry", "Direct_Limit"))
     ent_text = ENTRY_DESC.get(ent_code, ent_code)
 
-    # TYDLIG TRAFIKLJUS-BANNER
     if not adx_ok:
         st.markdown(f'<div class="status-stop">🔴 SPÄRRAD: 4H ADX ({cur_adx}) är under kravet ({min_adx})</div>', unsafe_allow_html=True)
     elif not cluster_ok:
         st.markdown(f'<div class="status-stop">🔴 KLUSTERSPÄRR: Du har redan en trade i [{cluster_name}]</div>', unsafe_allow_html=True)
     elif not risk_cap_ok:
         st.markdown('<div class="status-stop">🔴 RISKTAK: Max 3.75% total öppen risk uppnådd</div>', unsafe_allow_html=True)
+    elif is_aplus:
+        st.markdown(f'<div class="status-aplus">⭐ A+ SETUP ({bias_choice} + ADX {cur_adx}) — 1.75% RISK • [{cluster_name}] LEDIGT</div>', unsafe_allow_html=True)
     else:
-        st.markdown(f'<div class="status-go">🟢 GODKÄND SETUP — [{cluster_name}] ÄR LEDIGT</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="status-go">🟢 STANDARD SETUP ({bias_choice} + ADX {cur_adx}) — 1.25% RISK • [{cluster_name}] LEDIGT</div>', unsafe_allow_html=True)
 
-    # STORA, TYDLIGA REGELRUTOR
     st.markdown(
         f"""
         <div class="rule-grid">
@@ -309,9 +321,9 @@ with tab1:
                 <div class="rule-sub">Break-Even: OFF</div>
             </div>
             <div class="rule-cell">
-                <div class="rule-lbl">Target & Risk</div>
+                <div class="rule-lbl">Target & Risk ({grade_str})</div>
                 <div class="rule-val">{best_rule.get('Target_R','-')}R &nbsp;•&nbsp; ${risk_usd:,.0f}</div>
-                <div class="rule-sub">Risk: {risk_to_use:.2f}% | PF OOS: {best_rule.get('PF_OOS','-')}</div>
+                <div class="rule-sub">Risk: {risk_to_use:.2f}% | Bias: {bias_choice}</div>
             </div>
         </div>
         """,
@@ -319,7 +331,7 @@ with tab1:
     )
 
     if adx_ok and cluster_ok and risk_cap_ok:
-        if st.button(f"✅ Logga {sel_asset} ({direction}) som Öppen", type="primary", use_container_width=True):
+        if st.button(f"✅ Logga {sel_asset} ({direction} • {bias_choice} • {grade_str})", type="primary", use_container_width=True):
             new_row = pd.DataFrame([{
                 "ID": len(journal) + 1,
                 "Date": today_str,
@@ -327,6 +339,9 @@ with tab1:
                 "Asset": sel_asset,
                 "Cluster": cluster_name,
                 "Direction": direction,
+                "Bias": bias_choice,
+                "ADX": cur_adx,
+                "Grade": grade_str,
                 "Setup": f"Fib {best_rule.get('Fib','')} | {ent_code} | {sl_code}",
                 "Target_R": best_rule.get("Target_R", 2.0),
                 "Risk_Pct": risk_to_use,
@@ -336,10 +351,9 @@ with tab1:
                 "PnL_USD": 0.0,
             }])
             save_journal(pd.concat([journal, new_row], ignore_index=True))
-            st.success(f"Loggade {sel_asset} ({direction})!")
+            st.success(f"Loggade {sel_asset} ({direction} • {bias_choice} • {grade_str})!")
             st.rerun()
 
-# --- TAB 2: ASIA SWEEP HK50 ---
 with tab2:
     r0 = asia_rules[0]
     risk_asia = current_equity * (base_risk_pct / 100.0)
@@ -380,6 +394,9 @@ with tab2:
             "Asset": "HK50",
             "Cluster": get_cluster("HK50"),
             "Direction": a_dir,
+            "Bias": "PDH/PDL",
+            "ADX": 0.0,
+            "Grade": "Standard",
             "Setup": "LON 07-10 + PDH/PDL + 5m Engulf | SL 0.30 ATR",
             "Target_R": r0["Target_R"],
             "Risk_Pct": base_risk_pct,
@@ -392,7 +409,6 @@ with tab2:
         st.success("Loggade HK50!")
         st.rerun()
 
-# --- TAB 3: AKTIVA TRADES ---
 with tab3:
     if open_df.empty:
         st.info("Inga öppna trades just nu.")
@@ -401,7 +417,7 @@ with tab3:
             st.markdown(
                 f"""
                 <div class="card-box">
-                    <div style="font-size:1.1rem; font-weight:800; color:#F8FAFC;">#{int(row['ID'])} {row['Asset']} — {row['Direction']}</div>
+                    <div style="font-size:1.1rem; font-weight:800; color:#F8FAFC;">#{int(row['ID'])} {row['Asset']} — {row['Direction']} ({row['Bias']} • {row['Grade']})</div>
                     <div style="color:#9CA3AF; font-size:0.88rem; margin-top:4px;">{row['Setup']} • Kluster: [{row['Cluster']}] • Risk: ${row['Risk_USD']}</div>
                 </div>
                 """,
@@ -422,7 +438,6 @@ with tab3:
                 save_journal(journal)
                 st.rerun()
 
-# --- TAB 4: KOMPLETT REGELBOK (ALLA 20 PAR) ---
 with tab4:
     st.markdown("#### 📋 Alla 20 FVG-tillgångar i klartext")
     book_rows = []
@@ -438,7 +453,6 @@ with tab4:
         })
     st.dataframe(pd.DataFrame(book_rows), use_container_width=True, hide_index=True)
 
-# --- TAB 5: JOURNAL ---
 with tab5:
     if journal.empty:
         st.info("Journalen är tom ännu.")
