@@ -378,8 +378,9 @@ def save_journal(df: pd.DataFrame):
                 "headers": LOG_COLS,
                 "rows": clean_df[LOG_COLS].values.tolist(),
             }
-            requests.post(url, json=payload, timeout=10)
-            fetch_cloud_journal.clear()
+            resp = requests.get(url, params={"data": json.dumps(payload)}, timeout=12)
+            if resp.status_code == 200:
+                fetch_cloud_journal.clear()
         except Exception as e:
             st.warning(f"Kunde inte synka till Google Sheets just nu: {e}")
 
