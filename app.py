@@ -189,9 +189,6 @@ SYMBOL_DISPLAY_MAP = {
 
 MT5_SYMBOL_MAP = {
     "US2000USD": "US2000.cash",
-    "NAS100USD": "US100.cash",
-    "DE30EUR":   "GER40.cash",
-    "WTICOUSD":  "USOIL.cash",
     "HK50":      "HK50.cash",
 }
 
@@ -216,12 +213,8 @@ CONTRACT_SPECS = {
     "AUDNZD":    (100000.0, 0.58),
     "NZDCAD":    (100000.0, 0.72),
     "XAUUSD":    (100.0,    1.0),
-    "XAGUSD":    (5000.0,   1.0),
     "XPTUSD":    (100.0,    1.0),
     "US2000USD": (1.0,      1.0),
-    "NAS100USD": (1.0,      1.0),
-    "DE30EUR":   (1.0,      1.08),
-    "WTICOUSD":  (100.0,    1.0),
     "DOGEUSD":   (1.0,      1.0),
     "HK50":      (1.0,      0.128),
 }
@@ -237,13 +230,6 @@ def calc_mt5_lots(asset: str, entry_px: float, sl_px: float, risk_usd: float) ->
         quote_to_usd = 1.0 / 153.0
     usd_per_lot_per_point = c_size * quote_to_usd
     return round(risk_usd / (dist * usd_per_lot_per_point), 2)
-
-EXTRA_FVG_RULES = [
-    {"Asset": "XAGUSD",    "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.65, "PF_OOS": 1.80},
-    {"Asset": "NAS100USD", "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.72, "PF_OOS": 1.85},
-    {"Asset": "DE30EUR",   "Fib": "0.50", "SL": "SL08", "Entry": "CISD",         "Target_R": 2.5, "Min_ADX": 20.0, "PF_All": 1.68, "PF_OOS": 1.75},
-    {"Asset": "WTICOUSD",  "Fib": "0.50", "SL": "SL03", "Entry": "Direct_Limit", "Target_R": 3.0, "Min_ADX": 20.0, "PF_All": 1.64, "PF_OOS": 1.70},
-]
 
 BUILTIN_ASIA_RULES = [
     {
@@ -276,13 +262,9 @@ CLUSTER_MAP = {
     "GBPAUD": "GBP_Cross", "GBPCAD": "GBP_Cross", "GBPNZD": "GBP_Cross",
     "GBPCHF": "GBP_Cross", "AUDCAD": "Commd_FX", "AUDNZD": "Commd_FX",
     "AUDCHF": "Commd_FX", "NZDCAD": "Commd_FX", "NZDCHF": "Commd_FX",
-    "CADCHF": "Commd_FX", "XAUUSD": "Metals", "XAGUSD": "Metals",
-    "XPTUSD": "Metals", "XPDUSD": "Metals", "NAS100USD": "US_Indices",
-    "US100": "US_Indices", "US500": "US_Indices", "SPX500": "US_Indices",
-    "US30": "US_Indices", "US2000USD": "US_Indices", "US2000": "US_Indices",
-    "DE30EUR": "EU_Asia_Idx", "GER40": "EU_Asia_Idx", "UK100": "EU_Asia_Idx",
-    "JP225": "EU_Asia_Idx", "HK50": "EU_Asia_Idx", "WTICOUSD": "Energies",
-    "USOIL": "Energies", "UKOIL": "Energies", "DOGEUSD": "Crypto",
+    "CADCHF": "Commd_FX", "XAUUSD": "Metals", "XPTUSD": "Metals",
+    "US2000USD": "US_Indices", "US2000": "US_Indices",
+    "HK50": "EU_Asia_Idx", "DOGEUSD": "Crypto",
 }
 
 def get_cluster(asset: str) -> str:
@@ -384,15 +366,13 @@ def save_journal(df: pd.DataFrame):
         except Exception as e:
             st.warning(f"Kunde inte synka till Google Sheets just nu: {e}")
 
-base_fvg = load_rules("streamlit_rules_80pass.json", [])
-existing_assets = {r["Asset"].upper() for r in base_fvg}
-fvg_rules = base_fvg + [r for r in EXTRA_FVG_RULES if r["Asset"].upper() not in existing_assets]
+fvg_rules = load_rules("streamlit_rules_80pass.json", [])
 asia_rules = load_rules("asia_sweep_rules.json", BUILTIN_ASIA_RULES)
 journal = fetch_cloud_journal()
 
 st.markdown("### 📈 Quant Terminal")
 if get_webhook_url():
-    st.markdown("<div style='color:#34D399; font-size:0.82rem; font-weight:700; margin-top:-10px; margin-bottom:10px;'>☁️ Google Drive & Sheets Synkad</div>", unsafe_allow_html=True)
+    st.markdown("<div style='color:#34D399; font-size:0.82rem; font-weight:700; margin-top:-10px; margin-bottom:10px;'>☁️ Google Drive & Sheets Synkad (15 MC-validerade par)</div>", unsafe_allow_html=True)
 else:
     st.markdown("<div style='color:#FBBF24; font-size:0.82rem; font-weight:700; margin-top:-10px; margin-bottom:10px;'>⚠️ Lokal lagring (GSHEET_WEBHOOK saknas i Secrets)</div>", unsafe_allow_html=True)
 
@@ -654,7 +634,7 @@ with tab3:
     if not journal.empty and get_webhook_url():
         if st.button("☁️ Synka befintliga trades till Google Sheets nu", use_container_width=True):
             save_journal(journal)
-            st.success("Allt är nu uppsynkat till FTMO_Journal!")
+            st.success("Allt är nu uppsynkat till FTMO Journal!")
     if open_df.empty:
         st.info("Inga öppna trades just nu.")
     else:
@@ -703,7 +683,7 @@ with tab3:
                 st.rerun()
 
 with tab4:
-    st.markdown("#### 📋 Alla 19 FVG-tillgångar i klartext")
+    st.markdown("#### 📋 Alla 15 Monte Carlo-validerade FVG-tillgångar (80–97 % Pass Rate)")
     book_rows = []
     for asset in sorted(list({r["Asset"] for r in fvg_rules})):
         r = sorted([x for x in fvg_rules if x["Asset"] == asset], key=lambda x: x.get("PF_OOS", 0), reverse=True)[0]
