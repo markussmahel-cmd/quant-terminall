@@ -650,6 +650,10 @@ with tab2:
             st.rerun()
 
 with tab3:
+    if not journal.empty and get_webhook_url():
+        if st.button("☁️ Synka befintliga trades till Google Sheets nu", use_container_width=True):
+            save_journal(journal)
+            st.success("Allt är nu uppsynkat till FTMO_Journal!")
     if open_df.empty:
         st.info("Inga öppna trades just nu.")
     else:
