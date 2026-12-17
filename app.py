@@ -389,12 +389,11 @@ fvg_rules = base_fvg + [r for r in EXTRA_FVG_RULES if r["Asset"].upper() not in 
 asia_rules = load_rules("asia_sweep_rules.json", BUILTIN_ASIA_RULES)
 journal = fetch_cloud_journal()
 
-hdr_c1, hdr_c2 = st.columns([3, 1])
-hdr_c1.markdown("### 📈 Quant Terminal")
+st.markdown("### 📈 Quant Terminal")
 if get_webhook_url():
-    hdr_c2.markdown("<div style='text-align:right; color:#34D399; font-size:0.75rem; font-weight:700; padding-top:10px;'>☁️ Google Drive Synkad</div>", unsafe_allow_html=True)
+    st.markdown("<div style='color:#34D399; font-size:0.82rem; font-weight:700; margin-top:-10px; margin-bottom:10px;'>☁️ Google Drive & Sheets Synkad</div>", unsafe_allow_html=True)
 else:
-    hdr_c2.markdown("<div style='text-align:right; color:#FBBF24; font-size:0.75rem; font-weight:700; padding-top:10px;'>⚠️ Lokal lagring</div>", unsafe_allow_html=True)
+    st.markdown("<div style='color:#FBBF24; font-size:0.82rem; font-weight:700; margin-top:-10px; margin-bottom:10px;'>⚠️ Lokal lagring (GSHEET_WEBHOOK saknas i Secrets)</div>", unsafe_allow_html=True)
 
 with st.expander("⚙️ Kontoinställningar & Trappstegs-risk (200k FTMO)", expanded=False):
     c1, c2 = st.columns(2)
